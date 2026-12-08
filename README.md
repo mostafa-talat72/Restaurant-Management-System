@@ -46,11 +46,10 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 ### Latest Update (2026-12-08)
 
-- `admin-dashboard` pending-orders is now a pure design preview:
-  - `pending-orders.component.ts` is an empty component class with no data, state, or logic.
-  - `pending-orders.component.html` keeps the full static layout with hard-coded sample rows.
-  - The page is not wired to `GET /orders/pending-orders` yet and is ready for the API work.
-- The admin dashboard production build passes after the change.
+- Admin pending-orders now loads data from `GET /orders/pending-orders` through `OrderService` and the new `AuthInterceptor`.
+- The component stores the returned page in `orders`, but the template still renders hard-coded sample rows, static stats, filters, and pagination.
+- Rendering the API data in the table and adding loading, error, and empty states are the next step.
+- Admin dashboard and customer app production builds pass; the backend compiles.
 
 ### Working
 
@@ -63,7 +62,7 @@ All applications communicate through the REST API, with **JWT** used for authent
 - View the customer's orders, order items, and statuses.
 - Staff login through `POST /auth/login-staff`.
 - Route protection for the admin dashboard.
-- Fully designed Pending Orders screen with a static HTML preview (the component class is empty).
+- JWT interceptor and pending-orders API data loading in the admin dashboard.
 - English/Arabic translations with RTL support in both front-end apps.
 - BPMN order process with an automatic validation worker.
 - Automatic seeding for roles and order statuses.
@@ -72,14 +71,13 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 | Area | Current State |
 |---|---|
-| Admin Pending Orders | HTML design preview only; component class is empty and no API calls |
-| Admin Logout | Button exists in the header as UI only |
-| Admin API Integration | Login works, but there is no auth interceptor yet |
+| Admin Pending Orders | API data is loaded into the component, but the template still uses hard-coded rows |
+| Admin API Integration | Login, JWT interceptor, and pending-orders request are implemented; template rendering is pending |
 | Order Workflow | Process starts and auto-validation works; task completion APIs are missing |
-| Order Service | Some operations are still `TODO` (cancel, delete, get by ID) |
+| Order Service | Some operations are still `TODO` (get by status/ID/process key, update totals, cancel, delete) |
 | Contact Page | UI only; the form does not submit to the backend |
 | Demo Data | No complete seed for products, categories, chefs, or staff users |
-| Automated Tests | Very limited coverage |
+| Automated Tests | Specs exist, but service specs are missing `HttpClientTestingModule` |
 
 ---
 
@@ -180,20 +178,21 @@ flowchart LR
 - Stores the JWT and staff data in `sessionStorage`.
 - Protects `/pending-orders` with `AuthGuard`.
 - Prevents logged-in staff from visiting the login page using `LoginGuard`.
-- Pending Orders page is a static design preview:
-  - `pending-orders.component.ts` is an empty class with no data or logic.
-  - `pending-orders.component.html` contains the full layout with hard-coded sample rows.
-  - Stats, filters, search, table, and pagination are markup only.
+- `AuthInterceptor` attaches the JWT and `Accept-Language` to admin API requests.
+- `OrderService` calls `GET /orders/pending-orders`, and the component loads the first page into `orders`.
+- The Pending Orders template is still static:
+  - Hard-coded sample rows.
+  - Static stats, filters, search, and pagination.
+  - API errors are stored in `errorMessage` but not rendered.
 - English/Arabic translations and RTL support.
-- Logout button is currently UI only and is not wired to the logout logic.
+- Logout clears `sessionStorage` and redirects to `/login`.
 
 #### Still Needed in the Admin Dashboard
 
-- Connect the orders screen to `GET /orders/pending-orders`.
-- Add an `AuthInterceptor` for admin API requests.
-- Enable the logout button.
+- Render `orders` in the table with `*ngFor` and bind all order fields.
+- Add loading, error, and empty states.
+- Bind the stats, filters, search, page size, and pagination to real data.
 - Add order status action buttons.
-- Add pagination, refresh, and error handling.
 - Show full order details.
 
 ### Back-End
@@ -374,7 +373,9 @@ Restaurant Management System/
 │   └── src/
 │       ├── app/componants/      # Header / Footer / Login / Pending Orders
 │       ├── gaurd/               # Route guards
-│       ├── service/             # Auth service
+│       ├── interceptor/         # JWT + Accept-Language
+│       ├── model/               # Order / Product / Category / Page models
+│       ├── service/             # Auth, order, and status-style services
 │       └── assets/i18n/         # en.json / ar.json
 │
 ├── back-end/                    # Spring Boot API
@@ -609,9 +610,8 @@ http://localhost:6060/login
 
 ## Known Limitations
 
-- The admin dashboard does not load orders from the API yet; the pending-orders component class is empty and the page is static HTML.
-- The admin dashboard has no auth interceptor.
-- The admin logout button is UI only.
+- The admin pending-orders component loads API data, but the template still renders hard-coded sample rows and static controls.
+- Admin API errors are not displayed, and there is no loading state.
 - There is no API or UI for completing workflow tasks.
 - Some `OrderService` operations are still `TODO`:
   - `getOrdersByStatus`
@@ -620,26 +620,27 @@ http://localhost:6060/login
   - `updateTotals`
   - `cancelOrder`
   - `deleteOrder`
-- The automatic validation worker always returns `APPROVE`.
+- The automatic validation worker always returns `APPROVE` and always sets the order status to `PENDING_KITCHEN_REVIEW`.
+- The Camunda process starts before the create-order transaction commits, so the validation worker can race the order insert.
 - Role restrictions for product, category, and chef CRUD are incomplete; any authenticated user can currently access them.
 - There is no complete demo-data seed.
 - The contact page is UI only.
-- Automated test coverage is limited.
+- Automated test coverage is limited; the generated `AuthService` and `OrderService` specs are missing `HttpClientTestingModule`.
 
 ---
 
 ## Next Steps
 
-1. Connect the admin dashboard to `GET /orders/pending-orders`.
-2. Add an `AuthInterceptor` to the admin dashboard.
-3. Enable logout and session cleanup.
+1. Render the pending-orders API data in the template and add loading, error, and empty states.
+2. Bind the stats, filters, search, page size, and pagination to real data.
+3. Move the Camunda process start to after the order transaction commits.
 4. Add endpoints for Camunda task completion and order status changes.
 5. Add Kitchen, Payment, and Delivery actions to the admin dashboard.
 6. Complete the missing `OrderService` methods.
 7. Add seed data for products, categories, chefs, and staff accounts.
 8. Connect the contact page to the API.
 9. Enforce role-based authorization for CRUD operations.
-10. Add unit and integration tests.
+10. Fix the service specs and add meaningful unit and integration tests.
 11. Add optional Docker Compose support for Oracle and Camunda.
 
 ---
@@ -653,7 +654,8 @@ http://localhost:6060/login
   - `totalPages`
   - `number`
 - The front-end adds `1` to `number` before displaying the current page.
-- The JWT is stored in `sessionStorage` and attached by the interceptor.
+- The JWT is stored in `sessionStorage` and attached by the `AuthInterceptor` in both Angular apps.
+- Admin API calls send the JWT and `Accept-Language` through the admin `AuthInterceptor`.
 - Backend error messages support English and Arabic through `Accept-Language`.
 - CORS is currently limited to the local development origins.
 - The JWT secret and database credentials in `application.yaml` are for development only.
@@ -674,4 +676,4 @@ http://localhost:6060/login
 
 ## Summary
 
-The project has reached a working MVP for the customer journey, with a solid backend foundation and JWT security. The main focus now is completing the admin dashboard and the Camunda order workflow, including task completion, status transitions, and staff actions.
+The project has reached a working MVP for the customer journey, with a solid backend foundation and JWT security. The main focus now is rendering the pending-orders API data in the admin dashboard and completing the Camunda order workflow, including task completion, status transitions, and staff actions.

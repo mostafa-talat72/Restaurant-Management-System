@@ -14,7 +14,7 @@ export class Order {
 
   totalPrice: number;
 
-  processInstanceKey: string;
+  processInstanceKey: number;
 
   createdAt: Date;
 
