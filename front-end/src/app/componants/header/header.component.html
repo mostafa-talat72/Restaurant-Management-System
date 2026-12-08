@@ -1,0 +1,85 @@
+<!-- Navbar Start -->
+<div class="container-xxl position-relative p-0">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 px-lg-5 py-3 py-lg-0">
+    <a routerLink="/products" class="navbar-brand p-0">
+      <h1 class="text-primary m-0"><i class="fa fa-utensils me-3"></i>Restoran</h1>
+    </a>
+
+    <div class="d-flex align-items-center order-lg-3 ms-auto ms-lg-0">
+      <app-card *ngIf="isUserLogin()"></app-card>
+
+      <div class="dropdown ms-3">
+        <a class="nav-link dropdown-toggle text-white language-toggle" role="button" data-bs-toggle="dropdown"
+          aria-expanded="false">
+          <i class="fa fa-globe me-1"></i>{{ language.current === 'ar' ? 'العربية' : 'EN' }}
+        </a>
+        <div class="dropdown-menu dropdown-menu-end m-0">
+          <a class="dropdown-item" role="button" (click)="setLang('en')">English</a>
+          <a class="dropdown-item" role="button" (click)="setLang('ar')">العربية</a>
+        </div>
+      </div>
+
+      <button class="navbar-toggler ms-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+        [attr.aria-label]="'nav.toggleMenu' | translate">
+        <span class="fa fa-bars"></span>
+      </button>
+    </div>
+
+    <div class="collapse navbar-collapse order-lg-2" id="navbarCollapse">
+      <form *ngIf="isUserLogin()" class="nav-search my-3 my-lg-0"
+        (input)="handelSearch(key.value); $event.preventDefault()">
+        <input #key class="form-control" type="search" [placeholder]="'nav.search' | translate"
+          [attr.aria-label]="'nav.search' | translate">
+        <button type="submit" class="nav-search-btn" [attr.aria-label]="'nav.search' | translate">
+          <i class="fa fa-search"></i>
+        </button>
+      </form>
+
+      <div class="navbar-nav ms-auto py-0 pe-lg-4">
+        <div *ngIf="isUserLogin()" class="nav-item">
+          <a class="nav-link" routerLink="/products" routerLinkActive="active">
+            {{ 'nav.menu' | translate }}
+          </a>
+        </div>
+        <div *ngIf="isUserLogin()" class="nav-item">
+          <a class="nav-link" routerLink="/chefs" routerLinkActive="active">
+            {{ 'nav.team' | translate }}
+          </a>
+        </div>
+        <div *ngIf="isUserLogin()" class="nav-item">
+          <a class="nav-link" routerLink="/contact-info" routerLinkActive="active">
+            {{ 'nav.contact' | translate }}
+          </a>
+        </div>
+        <div *ngIf="isUserLogin()" class="nav-item">
+          <a class="nav-link" routerLink="/my-orders" routerLinkActive="active">
+            {{ 'nav.myOrders' | translate }}
+          </a>
+        </div>
+
+        <div *ngIf="isUserLogin()" class="nav-item">
+          <a class="nav-link" href="http://localhost:6060" target="_blank">
+            {{ 'nav.adminDashboard' | translate }}
+          </a>
+        </div>
+
+        <div *ngIf="!isUserLogin()" class="nav-item">
+          <a class="nav-link" routerLink="/login" routerLinkActive="active">
+            {{ 'nav.login' | translate }}
+          </a>
+        </div>
+        <div *ngIf="!isUserLogin()" class="nav-item">
+          <a class="nav-link signup-link" routerLink="/signup" routerLinkActive="active">
+            {{ 'nav.signup' | translate }}
+          </a>
+        </div>
+        <div *ngIf="isUserLogin()" class="nav-item">
+          <button type="button" class="nav-link logout-link" (click)="logout()">
+            <i class="fa fa-sign-out-alt me-1"></i>{{ 'nav.logout' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+<!-- Navbar End -->

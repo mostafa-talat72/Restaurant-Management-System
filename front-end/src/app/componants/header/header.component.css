@@ -1,0 +1,11 @@
+.logout-link {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: inherit;
+    white-space: nowrap;
+}
+
+.logout-link i {
+    font-size: .85em;
+}

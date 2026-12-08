@@ -1,0 +1,114 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'auth.signup.hero' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'nav.home' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'auth.signup.hero' | translate }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Signup Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="auth-card shadow-lg overflow-hidden bg-white">
+          <div class="row g-0">
+            <div class="col-lg-5 d-none d-lg-flex auth-aside p-5 text-white flex-column justify-content-between">
+              <div>
+                <h5 class="ff-secondary text-white-50 mb-3">Restoran</h5>
+                <h2 class="text-white mb-4">{{ 'auth.signup.asideTitle' | translate }}</h2>
+                <p class="text-white-50 mb-0">{{ 'auth.signup.asideText' | translate }}</p>
+              </div>
+              <ul class="list-unstyled auth-list mt-5 mb-0">
+                <li><i class="fa fa-check me-2"></i>{{ 'auth.signup.aside1' | translate }}</li>
+                <li><i class="fa fa-check me-2"></i>{{ 'auth.signup.aside2' | translate }}</li>
+                <li><i class="fa fa-check me-2"></i>{{ 'auth.signup.aside3' | translate }}</li>
+              </ul>
+            </div>
+            <div class="col-lg-7 p-4 p-lg-5">
+              <h5 class="section-title ff-secondary text-start text-primary fw-normal mb-2">{{ 'auth.signup.heading' | translate }}</h5>
+              <h1 class="mb-4">{{ 'auth.signup.title' | translate }}</h1>
+
+              <form novalidate>
+                <div class="mb-3">
+                  <label class="form-label" for="username">{{ 'auth.signup.username' | translate }}</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text"><i class="fa fa-at"></i></span>
+                    <input #username [class.is-invalid]="usernameError" id="username" type="text" class="form-control"
+                           [placeholder]="'auth.signup.usernamePlaceholder' | translate" autocomplete="username">
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="usernameError">
+                    {{ usernameError }}
+                  </div>
+                  <div *ngIf="!usernameError" class="form-text">{{ 'auth.signup.usernameHint' | translate }}</div>
+
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="password">{{ 'auth.signup.password' | translate }}</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                    <input #password [class.is-invalid]="passwordError" id="password" [type]="showPassword ? 'text' : 'password'" class="form-control"
+                           [placeholder]="'auth.signup.passwordPlaceholder' | translate" autocomplete="new-password">
+                    <span class="input-group-text" role="button" (click)="showPassword = !showPassword"
+                          [attr.aria-label]="(showPassword ? 'auth.signup.hidePassword' : 'auth.signup.showPassword') | translate">
+                      <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                    </span>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="passwordError">
+                    {{ passwordError }}
+                  </div>
+                  <div *ngIf="!passwordError" class="form-text">{{ 'auth.signup.passwordHint' | translate }}</div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="confirmPassword">{{ 'auth.signup.confirm' | translate }}</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                    <input #confirmPassword [class.is-invalid]="confirmPasswordError" id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" class="form-control"
+                           [placeholder]="'auth.signup.confirmPlaceholder' | translate"
+                           autocomplete="new-password">
+                    <span class="input-group-text" role="button" (click)="showConfirmPassword = !showConfirmPassword"
+                          [attr.aria-label]="(showConfirmPassword ? 'auth.signup.hidePassword' : 'auth.signup.showPassword') | translate">
+                      <i class="fa" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
+                    </span>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="confirmPasswordError">
+                    {{ confirmPasswordError }}
+                  </div>
+                </div>
+
+                <div  class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="acceptTerms">
+                  <label class="form-check-label" for="acceptTerms">
+                    {{ 'auth.signup.termsLead' | translate }} <span class="fw-bold">{{ 'auth.signup.termsService' | translate }}</span>
+                    {{ 'auth.signup.termsAnd' | translate }} <span class="fw-bold">{{ 'auth.signup.termsPrivacy' | translate }}</span>
+                  </label>
+                </div>
+                <div class="signup-message" *ngIf="messageError" role="alert">
+                  <i class="fa fa-exclamation-triangle"></i>
+                  <span>{{ messageError }}</span>
+                </div>
+                <button type="button" (click)="onSubmit(username.value, password.value, confirmPassword.value)" class="btn btn-primary w-100 py-3">
+                  <span>{{ 'auth.signup.create' | translate }} <i class="fa fa-user-plus ms-2"></i></span>
+                </button>
+
+                <p class="text-center mt-4 mb-0">
+                  {{ 'auth.signup.haveAccount' | translate }}
+                  <a routerLink="/login" class="text-primary fw-bold">{{ 'auth.signup.signIn' | translate }}</a>
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Signup End -->

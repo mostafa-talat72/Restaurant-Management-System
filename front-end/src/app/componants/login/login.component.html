@@ -1,0 +1,100 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'auth.login.hero' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'nav.home' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'auth.login.hero' | translate }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Login Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="auth-card shadow-lg overflow-hidden bg-white">
+          <div class="row g-0">
+            <div class="col-lg-5 d-none d-lg-flex auth-aside p-5 text-white flex-column justify-content-between">
+              <div>
+                <h5 class="ff-secondary text-white-50 mb-3">Restoran</h5>
+                <h2 class="text-white mb-4">{{ 'auth.login.asideTitle' | translate }}</h2>
+                <p class="text-white-50 mb-0">{{ 'auth.login.asideText' | translate }}</p>
+              </div>
+              <ul class="list-unstyled auth-list mt-5 mb-0">
+                <li><i class="fa fa-check me-2"></i>{{ 'auth.login.aside1' | translate }}</li>
+                <li><i class="fa fa-check me-2"></i>{{ 'auth.login.aside2' | translate }}</li>
+                <li><i class="fa fa-check me-2"></i>{{ 'auth.login.aside3' | translate }}</li>
+              </ul>
+            </div>
+            <div class="col-lg-7 p-4 p-lg-5">
+              <h5 class="section-title ff-secondary text-start text-primary fw-normal mb-2">{{ 'auth.login.heading' | translate }}</h5>
+              <h1 class="mb-4">{{ 'auth.login.title' | translate }}</h1>
+
+              <form novalidate>
+                <div class="mb-3">
+                  <label class="form-label" for="username">{{ 'auth.login.username' | translate }}</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text"><i class="fa fa-user"></i></span>
+                    <input #username [class.is-invalid]="usernameError" id="username" type="text" class="form-control"
+                           [placeholder]="'auth.login.usernamePlaceholder' | translate" autocomplete="username">
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="usernameError">
+                    {{ usernameError }}
+                  </div>
+                  <div *ngIf="!usernameError" class="form-text">{{ 'auth.login.usernameHint' | translate }}</div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label" for="password">{{ 'auth.login.password' | translate }}</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                    <input #password [class.is-invalid]="passwordError" id="password" [type]="showPassword ? 'text' : 'password'" class="form-control"
+                           [placeholder]="'auth.login.passwordPlaceholder' | translate" autocomplete="current-password">
+                    <span class="input-group-text" role="button" (click)="showPassword = !showPassword"
+                          [attr.aria-label]="(showPassword ? 'auth.login.hidePassword' : 'auth.login.showPassword') | translate">
+                      <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                    </span>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="passwordError">
+                    {{ passwordError }}
+                  </div>
+                </div>
+
+<!--                <div class="d-flex justify-content-between align-items-center mb-4">-->
+<!--                  <div class="form-check">-->
+<!--                    <input class="form-check-input" type="checkbox" id="remember">-->
+<!--                    <label class="form-check-label" for="remember">{{ 'auth.login.remember' | translate }}</label>-->
+<!--                  </div>-->
+<!--                  <button type="button" class="btn btn-link p-0 text-decoration-none"-->
+<!--                          (click)="showForgotHint = !showForgotHint">{{ 'auth.login.forgot' | translate }}</button>-->
+<!--                </div>-->
+
+<!--                <div class="alert alert-info py-2 small" *ngIf="showForgotHint">-->
+<!--                  {{ 'auth.login.forgotHint' | translate }}-->
+<!--                </div>-->
+                <div class="login-message" *ngIf="messageError" role="alert">
+                  <i class="fa fa-exclamation-circle"></i>
+                  <span>{{ messageError }}</span>
+                </div>
+                <button type="button" (click)="onSubmit(username.value, password.value)" class="btn btn-primary w-100 py-3">
+                  <span>{{ 'auth.login.signIn' | translate }} <i class="fa fa-arrow-right ms-2"></i></span>
+                </button>
+
+                <p class="text-center mt-4 mb-0">
+                  {{ 'auth.login.noAccount' | translate }}
+                  <a routerLink="/signup" class="text-primary fw-bold">{{ 'auth.login.createOne' | translate }}</a>
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Login End -->

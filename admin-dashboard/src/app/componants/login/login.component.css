@@ -1,0 +1,62 @@
+.auth-card {
+  border-radius: 1rem;
+}
+
+.auth-aside {
+  background-image: linear-gradient(160deg, rgba(254, 161, 22, 0.93), rgba(15, 15, 15, 0.92)),
+    url('/assets/img/bg-hero.jpg');
+  background-position: center;
+  background-size: cover;
+}
+
+.auth-list li {
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 0.75rem;
+}
+
+.auth-list li:last-child {
+  margin-bottom: 0;
+}
+
+.auth-input-group .input-group-text {
+  background: #fff;
+  color: #fea116;
+}
+
+.auth-input-group .input-group-text:first-child {
+  border-right: 0;
+}
+
+.auth-input-group .input-group-text:last-child {
+  border-left: 0;
+  cursor: pointer;
+}
+
+.auth-input-group .form-control {
+  border-left: 0;
+}
+
+.auth-input-group .form-control:focus {
+  border-color: #ced4da;
+  box-shadow: none;
+}
+
+.auth-input-group:focus-within {
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0 0.2rem rgba(254, 161, 22, 0.15);
+}
+
+.login-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  background: #fdecea;
+  border: 1px solid #f5c2c0;
+  border-radius: 0.375rem;
+  color: #b3261e;
+  font-weight: 600;
+  text-align: center;
+}

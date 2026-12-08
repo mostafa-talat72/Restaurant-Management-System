@@ -1,0 +1,52 @@
+<!-- Navbar Start -->
+<div class="container-xxl position-relative p-0">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 px-lg-5 py-3 py-lg-0">
+    <a routerLink="/pending-orders" class="navbar-brand p-0">
+      <h1 class="text-primary m-0"><i class="fa fa-utensils me-3"></i>Restoran</h1>
+      <span class="staff-brand-badge d-none d-sm-inline">{{ 'staff.portal' | translate }}</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3 order-lg-3 ms-auto ms-lg-0">
+      <div class="dropdown">
+        <a class="nav-link dropdown-toggle text-white language-toggle" role="button" data-bs-toggle="dropdown"
+          aria-expanded="false">
+          <i class="fa fa-globe me-1"></i>{{ (currentLang === 'ar' ? 'language.arabic' : 'language.english') | translate
+          }}
+        </a>
+        <div class="dropdown-menu dropdown-menu-end m-0">
+          <a class="dropdown-item" role="button" (click)="setLang('en')">{{ 'language.english' | translate }}</a>
+          <a class="dropdown-item" role="button" (click)="setLang('ar')">{{ 'language.arabic' | translate }}</a>
+        </div>
+      </div>
+
+      <!-- UI only: logout button with no click handler, always visible for the design -->
+      <button *ngIf="isUserLoggedIn()" (click)="logout()" type="button" class="btn logout-btn"
+        [attr.aria-label]="'nav.logout' | translate">
+        <i class="fa fa-sign-out-alt"></i>
+        <span class="logout-text">{{ 'nav.logout' | translate }}</span>
+      </button>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+        [attr.aria-label]="'nav.toggleMenu' | translate">
+        <span class="fa fa-bars"></span>
+      </button>
+    </div>
+
+    <div class="collapse navbar-collapse order-lg-2" id="navbarCollapse">
+      <div *ngIf="isUserLoggedIn()" class="navbar-nav ms-auto py-0 pe-lg-4">
+        <div class="nav-item">
+          <a class="nav-link" routerLink="/pending-orders" routerLinkActive="active">
+            <i class="fa fa-clipboard-list me-1"></i>{{ 'nav.pendingOrders' | translate }}
+          </a>
+        </div>
+
+        <div *ngIf="!isUserLoggedIn()" class="nav-item">
+          <a class="nav-link" routerLink="/login" routerLinkActive="active">
+            <i class="fa fa-sign-in-alt me-1"></i>{{ 'nav.login' | translate }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+<!-- Navbar End -->

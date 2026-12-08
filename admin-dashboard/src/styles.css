@@ -1,0 +1,398 @@
+/* You can add global styles to this file, and also import other style files */
+
+body {
+    font-family: 'Nunito', sans-serif;
+}
+
+
+/*** Navbar additions ***/
+.navbar-brand h1 {
+    font-size: 2rem;
+}
+
+.language-toggle {
+    padding: .35rem .25rem;
+    color: #fff !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.language-toggle:hover {
+    color: var(--primary) !important;
+}
+
+.nav-search {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+}
+
+.nav-search .form-control {
+    padding-left: .9rem;
+    padding-right: 2.6rem;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 50px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.nav-search-btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--primary);
+    transform: translateY(-50%);
+    transition: .3s;
+}
+
+.nav-search-btn:hover {
+    background: var(--primary);
+    color: #fff;
+}
+
+.nav-search .form-control::placeholder {
+    color: rgba(255, 255, 255, .65);
+}
+
+.nav-search .form-control:focus {
+    background: #fff;
+    color: var(--dark);
+    border-color: var(--primary);
+    box-shadow: none;
+}
+
+.sticky-top .nav-search .form-control {
+    background: rgba(255, 255, 255, .08);
+}
+
+@media (max-width: 575.98px) {
+    .navbar-brand h1 {
+        font-size: 1.35rem;
+    }
+
+    .navbar-brand h1 .fa-utensils {
+        margin-right: .5rem !important;
+    }
+}
+
+
+/*** Section title on small screens ***/
+@media (max-width: 575.98px) {
+    .section-title::before,
+    .section-title::after {
+        display: none;
+    }
+
+    .hero-header .display-3 {
+        font-size: 2.2rem;
+    }
+}
+
+
+/*** Menu categories ***/
+.menu-categories {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    margin-bottom: 2.5rem;
+}
+
+.menu-category {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-width: 150px;
+    padding: .6rem 1rem;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    color: var(--dark);
+    text-decoration: none;
+    transition: .3s;
+}
+
+.menu-category i {
+    width: 2rem;
+    color: var(--primary);
+    font-size: 1.6rem;
+    text-align: center;
+}
+
+.menu-category .mc-text small {
+    display: block;
+    color: #6c757d;
+    font-size: .72rem;
+    line-height: 1;
+}
+
+.menu-category .mc-text strong {
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.menu-category:hover,
+.menu-category.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(254, 161, 22, .15);
+}
+
+.menu-category.active .mc-text strong {
+    color: var(--primary);
+}
+
+@media (max-width: 575.98px) {
+    .menu-category {
+        min-width: 0;
+        flex: 1 1 calc(50% - .75rem);
+        max-width: calc(50% - .5rem);
+    }
+}
+
+
+/*** Menu cards ***/
+.menu-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 45px rgba(0, 0, 0, .08);
+    transition: .4s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .12);
+}
+
+.menu-card-img {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.menu-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: .5s;
+}
+
+.menu-card:hover .menu-card-img img {
+    transform: scale(1.06);
+}
+
+.menu-price {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: .25rem .6rem;
+    border-radius: 4px;
+    background: var(--primary);
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.menu-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1rem;
+}
+
+.menu-name {
+    margin-bottom: .5rem;
+    font-weight: 700;
+}
+
+.menu-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    margin-bottom: 1rem;
+    color: #6c757d;
+    font-size: .9rem;
+}
+
+.menu-card-body .btn {
+    margin-top: auto;
+}
+
+
+/*** Menu toolbar ***/
+.menu-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #f1f1f1;
+}
+
+.page-size label {
+    font-weight: 600;
+}
+
+.page-size .form-select {
+    max-width: 90px;
+}
+
+.menu-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.menu-pagination ngb-pagination {
+    display: inline-block;
+}
+
+.menu-pagination .pagination {
+    margin-bottom: 0;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.menu-pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: .4rem .7rem;
+    border: 1px solid #e9ecef;
+    border-radius: 50px;
+    background: #fff;
+    color: var(--dark);
+    font-weight: 600;
+    transition: .3s;
+}
+
+.menu-pagination .page-link:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.menu-pagination .page-item.active .page-link {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.menu-pagination .page-item.disabled .page-link {
+    opacity: .45;
+    pointer-events: none;
+    background: #fff;
+    border-color: #e9ecef;
+    color: var(--dark);
+}
+
+.menu-pagination .page-link .page-arrow {
+    display: inline-block;
+    line-height: 1;
+}
+
+.page-status {
+    color: #6c757d;
+    font-size: .9rem;
+}
+
+
+/*** Team ***/
+.team-item {
+    height: 100%;
+}
+
+.team-item:hover {
+    height: 100%;
+}
+
+.team-img {
+    width: 180px;
+    height: 180px;
+    margin-top: 1.5rem;
+}
+
+.team-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/*** Contact ***/
+.contact-info-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    height: 100%;
+    padding: 2rem;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 45px rgba(0, 0, 0, .08);
+}
+
+.contact-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.contact-line i {
+    margin-top: .2rem;
+    font-size: 1.4rem;
+}
+
+.contact-line small {
+    display: block;
+    margin-bottom: .2rem;
+    color: #6c757d;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.contact-line a {
+    color: var(--dark);
+    font-weight: 600;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.contact-line a:hover {
+    color: var(--primary);
+}
+
+
+/*** Footer ***/
+.footer-brand {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.footer-brand h1 {
+    font-size: 1.9rem;
+}
+
+.footer h5 {
+    font-size: 1.2rem;
+}
+
+.footer p {
+    font-size: .95rem;
+}

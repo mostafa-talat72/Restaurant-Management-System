@@ -1,0 +1,104 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">Order Result</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">Home</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">Result</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Order Result Start (static design preview: success + failure) -->
+<div class="container-xxl py-5">
+  <div class="container">
+
+    <div *ngIf="success" class="order-result-card wow fadeInUp is-success" data-wow-delay="0.1s">
+      <div class="order-result-icon">
+        <i class="fa fa-check-circle"></i>
+      </div>
+
+      <h2 class="order-result-title">Order placed successfully!</h2>
+      <p class="order-result-text">
+        We received your order and the kitchen will start preparing it soon.
+      </p>
+
+      <!-- Order summary -->
+      <div class="order-summary">
+        <div class="order-summary-head">
+          <div>
+            <span class="order-summary-label">Order reference</span>
+            <strong class="order-summary-value">{{order?.orderRef}}</strong>
+          </div>
+          <div class="text-end">
+            <span class="order-summary-label">Placed on</span>
+            <strong class="order-summary-value">{{order?.createdAt | date:'MMM dd, yyyy, h:mm a'}}</strong>
+          </div>
+        </div>
+
+        <ul class="order-summary-items">
+          <li *ngFor="let item of order?.items" class="order-summary-item">
+            <img src="assets/img/{{item.product.image}}" alt="{{item.product.name}}">
+            <div class="order-summary-item-info">
+              <span class="order-summary-item-name">{{item.product.name}}</span>
+              <span class="order-summary-item-meta">{{item.quantity}} &times; ${{item.product.price |
+                number:'1.2-2'}}</span>
+            </div>
+            <span class="order-summary-item-price">${{item.quantity * item.product.price | number:'1.2-2'}}</span>
+          </li>
+        </ul>
+
+        <div class="order-summary-totals">
+          <div class="order-summary-total"><span>Total</span><span>Items
+              ({{order?.totalQuantity}})</span><span>${{order?.totalPrice | number:'1.2-2'}}</span></div>
+        </div>
+
+        <div class="order-summary-status">
+          <span class="order-summary-label">Status</span>
+          <span
+            class="order-summary-badge {{getStatusStyle(order?.orderStatus.code)}}">{{order?.orderStatus.name}}</span>
+        </div>
+      </div>
+      <!-- /Order summary -->
+
+      <div class="order-result-actions">
+        <a routerLink="/my-orders" class="btn btn-primary">
+          <i class="fa fa-list-alt me-2"></i>View my orders
+        </a>
+        <a routerLink="/products" class="btn btn-outline-dark">
+          <i class="fa fa-utensils me-2"></i>Back to menu
+        </a>
+      </div>
+    </div>
+
+
+    <div *ngIf="!success" class="order-result-card wow fadeInUp is-failure" data-wow-delay="0.1s">
+      <div class="order-result-icon">
+        <i class="fa fa-times-circle"></i>
+      </div>
+
+      <h2 class="order-result-title">Order could not be placed</h2>
+      <p class="order-result-text">
+        Something went wrong while placing your order. Please try again.
+      </p>
+
+      <p class="order-result-error">
+        <i class="fa fa-info-circle me-2"></i>{{errorMessage}}
+      </p>
+
+      <div class="order-result-actions">
+        <a routerLink="/cardDetails" class="btn btn-primary">
+          <i class="fa fa-redo me-2"></i>Try again
+        </a>
+        <a routerLink="/products" class="btn btn-outline-dark">
+          <i class="fa fa-utensils me-2"></i>Back to menu
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- Order Result End -->

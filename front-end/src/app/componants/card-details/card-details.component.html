@@ -1,0 +1,92 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'orders.title' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'nav.home' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'orders.title' | translate }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Orders Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h5 class="section-title ff-secondary text-center text-primary fw-normal">{{ 'orders.sectionTitle' | translate }}
+      </h5>
+      <h1 class="mb-5">{{ 'orders.title' | translate }}</h1>
+    </div>
+
+    <div *ngIf="order.items.length === 0" class="orders-empty wow fadeInUp" data-wow-delay="0.1s">
+      <div class="orders-empty-icon">
+        <i class="fa fa-shopping-basket"></i>
+        <span class="orders-empty-badge"><i class="fa fa-leaf"></i></span>
+      </div>
+      <h4 class="orders-empty-title">{{ 'orders.emptyTitle' | translate }}</h4>
+      <p class="orders-empty-text">{{ 'orders.emptyText' | translate }}</p>
+      <a routerLink="/products" class="btn btn-primary orders-empty-btn">
+        <i class="fa fa-utensils me-2"></i>{{ 'orders.browseMenu' | translate }}
+      </a>
+    </div>
+
+    <div *ngIf="order.items.length > 0" class="orders-card wow fadeInUp" data-wow-delay="0.1s">
+      <div class="table-responsive">
+        <table class="table orders-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'orders.product' | translate }}</th>
+              <th>{{ 'orders.price' | translate }}</th>
+              <th class="text-center">{{ 'orders.quantity' | translate }}</th>
+              <th>{{ 'orders.total' | translate }}</th>
+              <th class="text-end">{{ 'orders.remove' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of order.items">
+              <td>
+                <div class="orders-item">
+                  <img [src]="'assets/img/' + item.product.image" [alt]="item.product.name">
+                  <div>
+                    <span class="fw-bold">{{ item.product.name }}</span>
+                    <span class="desc">{{ item.product.description }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-nowrap">${{ item.product.price }}</td>
+              <td>
+                <div class="qty-group mx-auto">
+                  <button type="button" class="qty-btn" (click)="decrementOrderItem( item)"
+                    [attr.aria-label]="'orders.decrease' | translate"><i class="fa fa-minus"></i></button>
+                  <span class="qty-value">{{ item.quantity }}</span>
+                  <button type="button" class="qty-btn" (click)="incrementOrderItem(item)"
+                    [attr.aria-label]="'orders.increase' | translate"><i class="fa fa-plus"></i></button>
+                </div>
+              </td>
+              <td class="text-nowrap text-primary fw-bold">${{ item.product.price * item.quantity | number:'1.2-2' }}
+              </td>
+              <td class="text-end">
+                <button type="button" class="remove-btn" (click)="removeOrderItem(item)"
+                  [attr.aria-label]="'orders.remove' | translate"><i class="fa fa-times"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="orders-footer">
+        <div class="orders-grand-total">
+          <span>{{ 'orders.grandTotal' | translate }}</span>
+          <strong class="text-primary">${{ orderPrice| number:'1.2-2' }}</strong>
+        </div>
+        <button type="button" class="btn btn-primary px-4 py-3" (click)="createOrder()">
+          <i class="fa fa-check-circle me-2"></i>{{ 'orders.takeOrder' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Orders End -->

@@ -1,0 +1,82 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'products.heroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'nav.home' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'nav.menu' | translate }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Menu Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h5 class="section-title ff-secondary text-center text-primary fw-normal">{{ 'app.foodMenu' | translate }}</h5>
+      <h1 class="mb-5">{{ 'products.title' | translate }}</h1>
+    </div>
+
+    <app-category></app-category>
+
+    <div class="row g-4" *ngIf="products.length; else emptyState">
+      <div *ngFor="let product of products" class="col-md-6 col-xl-4">
+        <article class="menu-card h-100">
+          <div class="menu-card-img">
+            <img [src]="'assets/img/' + product.image" [alt]="product.name" loading="lazy">
+            <span class="menu-price">${{product.price}}</span>
+          </div>
+          <div class="menu-card-body">
+            <h5 class="menu-name">{{product.name}}</h5>
+            <p class="menu-desc">{{product.description}}</p>
+            <button type="button" class="btn btn-primary w-100" (click)="addOrderItem(product)">
+              <i class="fa fa-cart-plus me-2"></i>{{ 'products.addToCart' | translate }}
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="text-center py-5">
+        <i class="fa fa-search fa-2x text-primary mb-3"></i>
+        <p class="mb-0">{{ 'products.empty' | translate }}</p>
+      </div>
+    </ng-template>
+
+    <div class="menu-toolbar" *ngIf="totalElements">
+      <div class="page-size">
+        <label for="pageSize" class="form-label mb-0">{{ 'products.pageSize' | translate }}</label>
+        <select id="pageSize" class="form-select form-select-sm w-auto" [ngModel]="pageSize"
+          (ngModelChange)="onPageSizeChange($event)">
+          <option *ngFor="let size of pageSizes" [ngValue]="size">{{ size }}</option>
+        </select>
+      </div>
+
+      <nav class="menu-pagination" [attr.aria-label]="'pagination.label' | translate">
+        <ngb-pagination [collectionSize]="totalElements" [page]="page" [pageSize]="pageSize" [maxSize]="5"
+          [rotate]="true" [boundaryLinks]="true" [directionLinks]="true" (pageChange)="onPageChange($event)">
+          <ng-template ngbPaginationFirst>
+            <span class="page-arrow" aria-hidden="true"
+              [attr.title]="'pagination.first' | translate">&laquo;&laquo;</span>
+          </ng-template>
+          <ng-template ngbPaginationPrevious>
+            <span class="page-arrow" aria-hidden="true" [attr.title]="'pagination.previous' | translate">&laquo;</span>
+          </ng-template>
+          <ng-template ngbPaginationNext>
+            <span class="page-arrow" aria-hidden="true" [attr.title]="'pagination.next' | translate">&raquo;</span>
+          </ng-template>
+          <ng-template ngbPaginationLast>
+            <span class="page-arrow" aria-hidden="true"
+              [attr.title]="'pagination.last' | translate">&raquo;&raquo;</span>
+          </ng-template>
+        </ngb-pagination>
+        <span class="page-status">{{ 'pagination.pageOf' | translate: {current: page, total: totalPages} }}</span>
+      </nav>
+    </div>
+  </div>
+</div>
+<!-- Menu End -->

@@ -1,0 +1,169 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'myOrders.heroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'nav.home' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'myOrders.breadcrumb' | translate }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Orders List Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h5 class="section-title ff-secondary text-center text-primary fw-normal">{{ 'myOrders.sectionTitle' | translate
+        }}</h5>
+      <h1 class="mb-5">{{ 'myOrders.title' | translate }}</h1>
+    </div>
+
+    <div *ngIf="!errorMessage && orders.length > 0" class="orders-card wow fadeInUp" data-wow-delay="0.1s">
+      <div class="table-responsive">
+        <table class="table orders-table align-middle mb-0">
+
+          <!-- Header: one cell that holds the same grid as the rows -->
+          <thead>
+            <tr>
+              <th colspan="6">
+                <div class="orders-grid orders-grid--head">
+                  <span>{{ 'myOrders.orderRef' | translate }}</span>
+                  <span>{{ 'myOrders.date' | translate }}</span>
+                  <span class="text-center">{{ 'myOrders.quantity' | translate }}</span>
+                  <span>{{ 'myOrders.total' | translate }}</span>
+                  <span>{{ 'myOrders.status' | translate }}</span>
+                  <span class="text-end">{{ 'myOrders.actions' | translate }}</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let order of orders" class="order-row">
+              <td colspan="6">
+                <div class="orders-grid">
+                  <span class="fw-bold text-nowrap">{{ order.orderRef }}</span>
+                  <span class="text-nowrap">{{ order.createdAt| date:'short' }}</span>
+                  <span class="text-center">{{order.items.length}}</span>
+                  <span class="text-nowrap text-primary fw-bold">${{order.totalPrice}}</span>
+                  <span><span class="status-badge {{getStatusStyle(order.orderStatus.code)}}">{{ ('orderStatus.' +
+                      order.orderStatus.code) | translate }}</span></span>
+                  <span class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary details-btn"
+                      (click)="showItems(order.id)">
+                      <i class="fa fa-chevron-{{showOrderItems === order.id ? 'up' : 'down'}}"></i>
+                      <span class="ms-1">{{ 'myOrders.view' | translate }}</span>
+                    </button>
+                  </span>
+                </div>
+
+                <div class="order-details" *ngIf="showOrderItems === order.id">
+                  <div *ngFor="let item of order.items" class="order-detail-item">
+                    <img src="assets/img/{{item.product.image}}" [alt]="item.product.name">
+                    <div>
+                      <span class="fw-bold d-block">{{item.product.name}}</span>
+                      <span class="text-muted small">{{item.quantity}} &times; ${{item.product.price * item.quantity |
+                        number:'1.2-2'}}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Card footer: page size + pagination (static markup) -->
+      <div class="orders-footer">
+        <div class="page-size">
+          <label for="pageSize" class="form-label mb-0">{{ 'products.pageSize' | translate }}</label>
+          <select id="pageSize" class="form-select form-select-sm w-auto" [ngModel]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizes" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+
+        <nav class="menu-pagination" [attr.aria-label]="'pagination.label' | translate">
+          <ngb-pagination [collectionSize]="totalElements" [page]="page" [pageSize]="pageSize" [maxSize]="5"
+            [rotate]="true" [boundaryLinks]="true" [directionLinks]="true" (pageChange)="onPageChange($event)">
+            <ng-template ngbPaginationFirst>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.first' | translate">&laquo;&laquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationPrevious>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.previous' | translate">&laquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationNext>
+              <span class="page-arrow" aria-hidden="true" [attr.title]="'pagination.next' | translate">&raquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationLast>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.last' | translate">&raquo;&raquo;</span>
+            </ng-template>
+          </ngb-pagination>
+          <span class="page-status">{{ 'pagination.pageOf' | translate: {current: page, total: totalPages} }}</span>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         EMPTY STATE (design only - not wired)
+         When wiring, show this instead of the orders card:
+         *ngIf="!loading && !error && orders.length === 0"
+         ============================================================ -->
+    <div *ngIf="!errorMessage && orders.length == 0" class="orders-empty mt-4 wow fadeInUp" data-wow-delay="0.1s"
+      role="status">
+      <div class="orders-empty-icon">
+        <i class="fa fa-receipt"></i>
+        <span class="orders-empty-badge"><i class="fa fa-check"></i></span>
+      </div>
+      <h4 class="orders-empty-title">{{ 'myOrders.emptyTitle' | translate }}</h4>
+      <p class="orders-empty-text">{{ 'myOrders.emptyText' | translate }}</p>
+      <a routerLink="/products" class="btn btn-primary orders-empty-btn">
+        <i class="fa fa-utensils me-2"></i>{{ 'myOrders.browseMenu' | translate }}
+      </a>
+    </div>
+
+    <!-- ============================================================
+         ERROR STATE (design only - not wired)
+         When wiring, show this when the request fails:
+         *ngIf="!loading && error"
+         ============================================================ -->
+    <div *ngIf="errorMessage" class="orders-empty orders-empty--error mt-4 wow fadeInUp" data-wow-delay="0.1s"
+      role="alert">
+      <div class="orders-empty-icon orders-empty-icon--error">
+        <i class="fa fa-exclamation-triangle"></i>
+        <span class="orders-empty-badge"><i class="fa fa-times"></i></span>
+      </div>
+      <h4 class="orders-empty-title">{{ 'myOrders.loadErrorTitle' | translate }}</h4>
+      <p class="orders-empty-text">{{ errorMessage }}</p>
+      <div class="orders-empty-actions">
+        <button type="button" class="btn btn-primary orders-empty-btn">
+          <i class="fa fa-redo me-2"></i>{{ 'myOrders.retry' | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary orders-empty-btn">
+          <i class="fa fa-headset me-2"></i>{{ 'myOrders.contactSupport' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         LOADING STATE (design only - not wired)
+         When wiring, show this while the request is in flight:
+         *ngIf="loading"
+         ============================================================ -->
+    <!--
+    <div class="orders-state text-center">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 mb-0 text-muted">{{ 'myOrders.loading' | translate }}</p>
+    </div>
+    -->
+  </div>
+</div>
+<!-- Orders List End -->

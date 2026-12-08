@@ -1,0 +1,18 @@
+<div class="menu-categories wow fadeInUp" data-wow-delay="0.1s">
+  <a class="menu-category" routerLink="/products" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+    <i class="fa fa-shopping-cart"></i>
+    <span class="mc-text">
+      <small>{{ 'category.popular' | translate }}</small>
+      <strong>{{ 'category.all' | translate }}</strong>
+    </span>
+  </a>
+
+  <a *ngFor="let category of categories" class="menu-category"
+     [routerLink]="['/category', category.id]" routerLinkActive="active">
+    <i class="fa {{category.logo}}"></i>
+    <span class="mc-text">
+      <small>{{category.flag}}</small>
+      <strong>{{category.name}}</strong>
+    </span>
+  </a>
+</div>

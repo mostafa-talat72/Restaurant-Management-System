@@ -1,0 +1,6 @@
+<a class="cart-widget" routerLink="/cardDetails" [attr.aria-label]="'nav.cart' | translate"
+  [title]="'nav.cart' | translate">
+  <i class="fas fa-shopping-cart"></i>
+  <span class="cart-total d-none d-sm-inline">${{orderPrice | number:'1.2-2'}}</span>
+  <span class="cart-count">{{orderQuantity}}</span>
+</a>

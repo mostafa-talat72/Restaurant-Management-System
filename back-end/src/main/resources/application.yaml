@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: Restaurant Management System
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    # Shared Oracle schema: this project and the earlier course tasks all live in EWALLET.
+    url: jdbc:oracle:thin:@//localhost:1521/orclpdb
+    username: EWALLET
+    password: 123456
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  web:
+    error:
+      # Boot 4.1: moved from server.error.include-message to spring.web.error.include-message
+      include-message: always
+
+  messages:
+    # Single basename: the loader picks messages.properties, _en or _ar by request locale.
+    basename: i18n/messages
+
+server:
+  port: 8085
+
+token:
+  secret: mkopljiuyhbqduhcbnkwiQIBNCkc25@kascnascnwq_)cjsaaAKNCASIH@^SAKCNCkasc25ascoqdn
+  time: 1d
+
+camunda:
+  client:
+    mode: self-managed
+    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8080
+    # Local machine is shared with the IDEs, so give Camunda calls more headroom
+    # than the 10s default and poll far less often than the 0.1s default.
+    request-timeout: PT30S
+    worker:
+      defaults:
+        request-timeout: PT30S
+        poll-interval: PT1S
+        max-jobs-active: 4

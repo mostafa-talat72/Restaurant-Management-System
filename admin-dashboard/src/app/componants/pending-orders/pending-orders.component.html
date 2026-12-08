@@ -1,0 +1,196 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'pendingOrders.heroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/pending-orders">{{ 'nav.dashboard' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'pendingOrders.breadcrumb' | translate }}
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Pending Orders Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h5 class="section-title ff-secondary text-center text-primary fw-normal">{{ 'pendingOrders.sectionTitle' |
+        translate }}</h5>
+      <h1 class="mb-5">{{ 'pendingOrders.title' | translate }}</h1>
+    </div>
+
+    <!-- Quick stats (static values for now) -->
+    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="pending-stats wow fadeInUp" data-wow-delay="0.1s">
+      <div class="pending-stat">
+        <span class="pending-stat-icon pending-stat-icon--pending"><i class="fa fa-clipboard-list"></i></span>
+        <div>
+          <span class="pending-stat-value">12</span>
+          <span class="pending-stat-label">{{ 'pendingOrders.awaitingReview' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="pending-stat">
+        <span class="pending-stat-icon pending-stat-icon--pending"><i class="fa fa-money-bill-wave"></i></span>
+        <div>
+          <span class="pending-stat-value">5</span>
+          <span class="pending-stat-label">{{ 'pendingOrders.awaitingPayment' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="pending-stat">
+        <span class="pending-stat-icon pending-stat-icon--progress"><i class="fa fa-fire"></i></span>
+        <div>
+          <span class="pending-stat-value">3</span>
+          <span class="pending-stat-label">{{ 'pendingOrders.preparing' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="pending-stat">
+        <span class="pending-stat-icon pending-stat-icon--progress"><i class="fa fa-truck"></i></span>
+        <div>
+          <span class="pending-stat-value">2</span>
+          <span class="pending-stat-label">{{ 'pendingOrders.outForDelivery' | translate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar: status filter + search (static) -->
+    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="pending-toolbar wow fadeInUp" data-wow-delay="0.1s">
+      <div class="filter-chips">
+        <button type="button" class="filter-chip active">{{ 'pendingOrders.all' | translate }}</button>
+        <button type="button" class="filter-chip">{{ 'pendingOrders.pendingReview' | translate }}</button>
+        <button type="button" class="filter-chip">{{ 'pendingOrders.pendingPayment' | translate }}</button>
+        <button type="button" class="filter-chip">{{ 'pendingOrders.preparing' | translate }}</button>
+        <button type="button" class="filter-chip">{{ 'pendingOrders.outForDelivery' | translate }}</button>
+      </div>
+
+      <div class="pending-search">
+        <i class="fa fa-search"></i>
+        <input type="text" class="form-control" [placeholder]="'pendingOrders.searchPlaceholder' | translate">
+      </div>
+    </div>
+
+    <!-- Orders card -->
+    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="pending-card wow fadeInUp" data-wow-delay="0.1s">
+      <div class="table-responsive">
+        <table class="table pending-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'pendingOrders.orderRef' | translate }}</th>
+              <th>{{ 'pendingOrders.customer' | translate }}</th>
+              <th>{{ 'pendingOrders.placed' | translate }}</th>
+              <th class="text-center">{{ 'pendingOrders.items' | translate }}</th>
+              <th>{{ 'pendingOrders.total' | translate }}</th>
+              <th>{{ 'pendingOrders.status' | translate }}</th>
+              <th class="text-end">{{ 'pendingOrders.actions' | translate }}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let order of orders">
+              <td><span class="order-ref">#{{ order.orderRef }}</span></td>
+              <td>
+                <div class="customer-cell">
+                  <span class="customer-avatar">{{order.user?.charAt(0)}}</span>
+                  <span class="customer-name">{{order.user}}</span>
+                </div>
+              </td>
+              <td class="text-nowrap text-muted">{{order.createdAt| date:'MMM dd, h:mm a'}}</td>
+              <td class="text-center">{{order.totalQuantity}}</td>
+              <td class="text-nowrap text-primary fw-bold">${{order.totalPrice}}</td>
+              <td><span class="status-badge {{getStatusStyle(order.orderStatus.code)}}">{{ ('orderStatus.' +
+                  order.orderStatus.code) | translate }}</span></td>
+              <td class="text-end">
+                <div class="action-group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-success">
+                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger">
+                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Card footer: page size + pagination (static markup) -->
+      <div class="pending-footer">
+        <div class="page-size">
+          <label class="form-label mb-0">{{ 'pendingOrders.pageSize' | translate }}</label>
+          <select class="form-select form-select-sm w-auto">
+            <option>5</option>
+            <option selected>10</option>
+            <option>20</option>
+            <option>50</option>
+          </select>
+        </div>
+
+        <nav class="menu-pagination" [attr.aria-label]="'pagination.label' | translate">
+          <ul class="pagination">
+            <li class="page-item disabled"><span class="page-link">&laquo;&laquo;</span></li>
+            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+            <li class="page-item active"><span class="page-link">1</span></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
+            <li class="page-item"><a class="page-link" href="#">&raquo;&raquo;</a></li>
+          </ul>
+          <span class="page-status">{{ 'pagination.pageOf' | translate: {current: 1, total: 3} }}</span>
+        </nav>
+      </div>
+    </div>
+
+
+    <div *ngIf="!loading && !errorMessage && orders.length === 0" class="pending-empty pending-empty--empty mt-4 wow fadeInUp"
+      data-wow-delay="0.1s" role="status">
+      <div class="pending-empty-icon">
+        <i class="fa fa-clipboard-check"></i>
+      </div>
+      <span class="pending-empty-eyebrow">{{ 'pendingOrders.emptyEyebrow' | translate }}</span>
+      <h4 class="pending-empty-title">{{ 'pendingOrders.emptyTitle' | translate }}</h4>
+      <p class="pending-empty-text">
+        {{ 'pendingOrders.emptyText' | translate }}
+      </p>
+      <div class="pending-empty-actions">
+        <button type="button" class="btn btn-primary pending-empty-btn" (click)="loadOrders()">
+          <i class="fa fa-sync-alt me-2"></i>{{ 'pendingOrders.refreshList' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && errorMessage" class="pending-empty pending-empty--error mt-4 wow fadeInUp" data-wow-delay="0.1s"
+      role="alert">
+      <div class="pending-empty-icon pending-empty-icon--error">
+        <i class="fa fa-exclamation-triangle"></i>
+      </div>
+      <span class="pending-empty-eyebrow pending-empty-eyebrow--error">{{ 'pendingOrders.errorEyebrow' | translate
+        }}</span>
+      <h4 class="pending-empty-title">{{ 'pendingOrders.errorTitle' | translate }}</h4>
+      <p class="pending-empty-text">
+        {{ errorMessage || ('pendingOrders.errorText' | translate) }}
+      </p>
+      <div class="pending-empty-actions">
+        <button type="button" class="btn btn-primary pending-empty-btn" (click)="loadOrders()">
+          <i class="fa fa-redo me-2"></i>{{ 'pendingOrders.retry' | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary pending-empty-btn">
+          <i class="fa fa-headset me-2"></i>{{ 'pendingOrders.contactSupport' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="pending-state text-center" role="status">
+      <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+      <p class="mt-3 mb-0 text-muted">{{ 'pendingOrders.loading' | translate }}</p>
+    </div>
+  </div>
+</div>
+<!-- Pending Orders End -->

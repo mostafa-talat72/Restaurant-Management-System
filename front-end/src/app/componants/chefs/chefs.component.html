@@ -1,0 +1,44 @@
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3 animated slideInDown">{{ 'chefs.heroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'nav.home' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">{{ 'nav.team' | translate }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Team Start -->
+<div class="container-xxl pt-5 pb-3">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h5 class="section-title ff-secondary text-center text-primary fw-normal">{{ 'chefs.sectionTitle' | translate }}</h5>
+      <h1 class="mb-5">{{ 'chefs.title' | translate }}</h1>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div *ngFor="let chef of chefs" class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+        <div class="team-item text-center rounded overflow-hidden">
+          <div class="team-img rounded-circle overflow-hidden mx-auto">
+            <img class="img-fluid" [src]="'assets/img/' + chef.logoPath" [alt]="chef.name">
+          </div>
+          <h5 class="mb-0 mt-3">{{chef.name}}</h5>
+          <small class="text-body d-block mb-3">{{chef.specialty}}</small>
+          <div class="d-flex justify-content-center pb-4">
+            <a class="btn btn-square btn-primary mx-1" [href]="chef.facebookLink" target="_blank" rel="noopener"
+               [attr.aria-label]="chef.name + ' Facebook'"><i class="fab fa-facebook-f"></i></a>
+            <a class="btn btn-square btn-primary mx-1" [href]="chef.twitterLink" target="_blank" rel="noopener"
+               [attr.aria-label]="chef.name + ' Twitter'"><i class="fab fa-twitter"></i></a>
+            <a class="btn btn-square btn-primary mx-1" [href]="chef.instagramLink" target="_blank" rel="noopener"
+               [attr.aria-label]="chef.name + ' Instagram'"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Team End -->

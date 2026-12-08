@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0dijx54" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="orderRequestProcessId" name="Orader request" isExecutable="true">
+    <bpmn:startEvent id="startOrderEventId" name="Start order">
+      <bpmn:outgoing>startToSubmitPathId</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="startToSubmitPathId" sourceRef="startOrderEventId" targetRef="submitOrderTaskId" />
+    <bpmn:userTask id="submitOrderTaskId" name="Submit order">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="CUSTOMER" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>startToSubmitPathId</bpmn:incoming>
+      <bpmn:outgoing>submitToAutoCheckPathId</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="automaticCheckValidationTaskId" name="Automatic check validation">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="OrderValidationWorker" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>submitToAutoCheckPathId</bpmn:incoming>
+      <bpmn:outgoing>autoCheckToCheckGatewayPathId</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="submitToAutoCheckPathId" sourceRef="submitOrderTaskId" targetRef="automaticCheckValidationTaskId" />
+    <bpmn:exclusiveGateway id="checkIsValidGatewayId" name="check Is Valid" default="checkValidToAutoRejectPathId">
+      <bpmn:extensionElements />
+      <bpmn:incoming>autoCheckToCheckGatewayPathId</bpmn:incoming>
+      <bpmn:outgoing>checkValidToAutoRejectPathId</bpmn:outgoing>
+      <bpmn:outgoing>checkValidToKitchenReviewPathId</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="autoCheckToCheckGatewayPathId" sourceRef="automaticCheckValidationTaskId" targetRef="checkIsValidGatewayId" />
+    <bpmn:endEvent id="autoRejectEventId" name="Automatic reject">
+      <bpmn:incoming>checkValidToAutoRejectPathId</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="checkValidToAutoRejectPathId" name="Ineligible" sourceRef="checkIsValidGatewayId" targetRef="autoRejectEventId">
+      <bpmn:extensionElements />
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="paymentOrderId" name="Payment order">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="CASHIER" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>kitchenReviewDecisionToPaymentOrderPathId</bpmn:incoming>
+      <bpmn:outgoing>paymentToCheckPaymentGatewayPathId</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="checkPaymentGateway" name="check payment" default="checkPaymentToRejectPathId">
+      <bpmn:incoming>paymentToCheckPaymentGatewayPathId</bpmn:incoming>
+      <bpmn:outgoing>checkPaymentToRejectPathId</bpmn:outgoing>
+      <bpmn:outgoing>checkPaymentToOrderExecutionPathId</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="paymentToCheckPaymentGatewayPathId" sourceRef="paymentOrderId" targetRef="checkPaymentGateway" />
+    <bpmn:endEvent id="paymentOrderRejectEventId" name="Reject">
+      <bpmn:incoming>checkPaymentToRejectPathId</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="checkPaymentToRejectPathId" name="Reject" sourceRef="checkPaymentGateway" targetRef="paymentOrderRejectEventId" />
+    <bpmn:userTask id="orderExecutionTaskId" name="Order Execution">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="KITCHEN" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>checkPaymentToOrderExecutionPathId</bpmn:incoming>
+      <bpmn:outgoing>orderExecutionToReadyAndDeliveryPathId</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="checkPaymentToOrderExecutionPathId" name="Approve" sourceRef="checkPaymentGateway" targetRef="orderExecutionTaskId">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=paymentStatus = "APPROVE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="readyAndDeliveryTaskId" name="Ready &#38; Delivery">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="DELIVERY" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>orderExecutionToReadyAndDeliveryPathId</bpmn:incoming>
+      <bpmn:outgoing>customerDeliveredToApprovePathId</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="orderExecutionToReadyAndDeliveryPathId" sourceRef="orderExecutionTaskId" targetRef="readyAndDeliveryTaskId" />
+    <bpmn:endEvent id="approvedEventId" name="Approve">
+      <bpmn:incoming>customerDeliveredToApprovePathId</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="customerDeliveredToApprovePathId" sourceRef="readyAndDeliveryTaskId" targetRef="approvedEventId" />
+    <bpmn:userTask id="kitchenReviewTaskId" name="Kitchen Review">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="KITCHEN" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>checkValidToKitchenReviewPathId</bpmn:incoming>
+      <bpmn:outgoing>kitchenReviewToKitchenReviewDecisionGatewayPathId</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="checkValidToKitchenReviewPathId" name="Eligible" sourceRef="checkIsValidGatewayId" targetRef="kitchenReviewTaskId">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=autoOrderStatus = "APPROVE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="kitchenReviewDecisionGatewayId" name="Kitchen Review Decision" default="kitchenReviewDecisionToRejectPathId">
+      <bpmn:incoming>kitchenReviewToKitchenReviewDecisionGatewayPathId</bpmn:incoming>
+      <bpmn:outgoing>kitchenReviewDecisionToPaymentOrderPathId</bpmn:outgoing>
+      <bpmn:outgoing>kitchenReviewDecisionToRejectPathId</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="kitchenReviewToKitchenReviewDecisionGatewayPathId" sourceRef="kitchenReviewTaskId" targetRef="kitchenReviewDecisionGatewayId" />
+    <bpmn:sequenceFlow id="kitchenReviewDecisionToPaymentOrderPathId" name="Approve" sourceRef="kitchenReviewDecisionGatewayId" targetRef="paymentOrderId">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=kitchenReviewStatus = "APPROVE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="kitchenReviewRejectEventId" name="Reject">
+      <bpmn:incoming>kitchenReviewDecisionToRejectPathId</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="kitchenReviewDecisionToRejectPathId" name="Reject" sourceRef="kitchenReviewDecisionGatewayId" targetRef="kitchenReviewRejectEventId" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderRequestProcessId">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="startOrderEventId">
+        <dc:Bounds x="522" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="514" y="145" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0nl1ncj_di" bpmnElement="submitOrderTaskId">
+        <dc:Bounds x="770" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_147f2ag_di" bpmnElement="automaticCheckValidationTaskId">
+        <dc:Bounds x="980" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0lmixhm_di" bpmnElement="checkIsValidGatewayId" isMarkerVisible="true">
+        <dc:Bounds x="1005" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="997" y="292" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1xd7bud_di" bpmnElement="autoRejectEventId">
+        <dc:Bounds x="1162" y="92" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1143" y="62" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zqhqrt_di" bpmnElement="readyAndDeliveryTaskId">
+        <dc:Bounds x="850" y="400" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ae5hwe_di" bpmnElement="approvedEventId">
+        <dc:Bounds x="1132" y="422" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1130" y="465" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11cdwne_di" bpmnElement="kitchenReviewTaskId">
+        <dc:Bounds x="820" y="220" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_18rhw6p_di" bpmnElement="orderExecutionTaskId">
+        <dc:Bounds x="530" y="540" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_088q9o3_di" bpmnElement="checkPaymentGateway" isMarkerVisible="true">
+        <dc:Bounds x="435" y="433" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="351" y="451" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0y0zp4v_di" bpmnElement="paymentOrderRejectEventId">
+        <dc:Bounds x="152" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="156" y="585" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0w2snqc_di" bpmnElement="paymentOrderId">
+        <dc:Bounds x="410" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1pl7idf_di" bpmnElement="kitchenReviewDecisionGatewayId" isMarkerVisible="true">
+        <dc:Bounds x="665" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="652" y="292" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1lnp3m5_di" bpmnElement="kitchenReviewRejectEventId">
+        <dc:Bounds x="292" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="295" y="225" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_15uputw_di" bpmnElement="startToSubmitPathId">
+        <di:waypoint x="558" y="120" />
+        <di:waypoint x="770" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12ephqu_di" bpmnElement="submitToAutoCheckPathId">
+        <di:waypoint x="870" y="120" />
+        <di:waypoint x="980" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0qt7y00_di" bpmnElement="autoCheckToCheckGatewayPathId">
+        <di:waypoint x="1030" y="160" />
+        <di:waypoint x="1030" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gv1a6t_di" bpmnElement="checkValidToAutoRejectPathId">
+        <di:waypoint x="1055" y="260" />
+        <di:waypoint x="1180" y="260" />
+        <di:waypoint x="1180" y="128" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1098" y="242" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15va3fs_di" bpmnElement="checkValidToKitchenReviewPathId">
+        <di:waypoint x="1005" y="260" />
+        <di:waypoint x="920" y="260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="946" y="242" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ocm1rs_di" bpmnElement="orderExecutionToReadyAndDeliveryPathId">
+        <di:waypoint x="630" y="580" />
+        <di:waypoint x="740" y="580" />
+        <di:waypoint x="740" y="440" />
+        <di:waypoint x="850" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18stxws_di" bpmnElement="customerDeliveredToApprovePathId">
+        <di:waypoint x="950" y="440" />
+        <di:waypoint x="1132" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1i49upu_di" bpmnElement="kitchenReviewToKitchenReviewDecisionGatewayPathId">
+        <di:waypoint x="820" y="260" />
+        <di:waypoint x="715" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ajh895_di" bpmnElement="checkPaymentToOrderExecutionPathId">
+        <di:waypoint x="485" y="458" />
+        <di:waypoint x="580" y="458" />
+        <di:waypoint x="580" y="540" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="512" y="440" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0e8b4ic_di" bpmnElement="paymentToCheckPaymentGatewayPathId">
+        <di:waypoint x="460" y="320" />
+        <di:waypoint x="460" y="433" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0on1ait_di" bpmnElement="checkPaymentToRejectPathId">
+        <di:waypoint x="460" y="483" />
+        <di:waypoint x="460" y="560" />
+        <di:waypoint x="188" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="460" y="518.5" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0j8jagx_di" bpmnElement="kitchenReviewDecisionToPaymentOrderPathId">
+        <di:waypoint x="665" y="260" />
+        <di:waypoint x="510" y="260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="568" y="242" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1oij6us_di" bpmnElement="kitchenReviewDecisionToRejectPathId">
+        <di:waypoint x="690" y="235" />
+        <di:waypoint x="690" y="200" />
+        <di:waypoint x="328" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="634" y="182.5" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
