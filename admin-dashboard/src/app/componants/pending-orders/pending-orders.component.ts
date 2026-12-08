@@ -1,78 +1,49 @@
-import {Component} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { Order } from 'src/model/order';
+import { Page } from 'src/model/page';
+import { OrderService } from 'src/service/order.service';
 
-// UI-only pending-orders board.
-// The rows below are static sample data so the design renders without a backend.
-// Replace `orders` with your API data and fill loadOrders() when you wire it.
+// UI-only component.
+// Add state, API integration, and handlers here when wiring the pending-orders page.
 @Component({
   selector: 'app-pending-orders',
   templateUrl: './pending-orders.component.html',
   styleUrls: ['./pending-orders.component.css']
 })
-export class PendingOrdersComponent {
+export class PendingOrdersComponent implements OnInit {
 
-  orders: any[] = [
-    {
-      orderRef: 'ORD-1-120126182456',
-      user: 'mostafa',
-      createdAt: '2026-12-01T16:24:56.286Z',
-      totalQuantity: 10,
-      totalPrice: 440,
-      orderStatus: {code: 'PENDING_KITCHEN_REVIEW'}
-    },
-    {
-      orderRef: 'ORD-2-120126183501',
-      user: 'sara',
-      createdAt: '2026-12-01T16:35:01.000Z',
-      totalQuantity: 3,
-      totalPrice: 210,
-      orderStatus: {code: 'PENDING_PAYMENT'}
-    },
-    {
-      orderRef: 'ORD-3-120126184212',
-      user: 'ahmed',
-      createdAt: '2026-12-01T16:42:12.000Z',
-      totalQuantity: 5,
-      totalPrice: 315,
-      orderStatus: {code: 'PREPARING'}
-    },
-    {
-      orderRef: 'ORD-4-120126185830',
-      user: 'mona',
-      createdAt: '2026-12-01T16:58:30.000Z',
-      totalQuantity: 2,
-      totalPrice: 120,
-      orderStatus: {code: 'OUT_FOR_DELIVERY'}
-    }
-  ];
 
-  errorMessage = '';
-  loading = false;
+  orders: Order[] = [];
+  errorMessage: string = '';
+  page: number = 1;
+  pageSize: number = 10;
+  totalPages: number = 1;
+  totalElements: number = 0;
+  readonly pageSizes: number[] = [2, 5, 10, 20, 50];
 
-  loadOrders(): void {
-    // UI only: call your order service here (refresh / retry buttons).
+  ngOnInit(): void {
+    this.loadPendingOrders();
   }
 
-  // Presentation only: maps a status code to its badge style class.
-  getStatusStyle(statusCode: string): string {
-    switch (statusCode) {
-      case 'CREATED':
-        return 'status-created';
-      case 'PENDING_SUBMIT':
-        return 'status-pending';
-      case 'PENDING_KITCHEN_REVIEW':
-        return 'status-pending';
-      case 'PENDING_PAYMENT':
-        return 'status-pending';
-      case 'PREPARING':
-        return 'status-progress';
-      case 'OUT_FOR_DELIVERY':
-        return 'status-progress';
-      case 'COMPLETED':
-        return 'status-completed';
-      case 'CANCELLED':
-        return 'status-cancelled';
-      default:
-        return 'status-rejected';
-    }
+
+  constructor(private orderService: OrderService) {}
+
+  loadPendingOrders() {
+    this.orderService.getPendingOrders(this.page, this.pageSize).subscribe(
+      successResponse => {
+        this.setPage(successResponse);
+        console.log('Pending orders loaded successfully:', successResponse);
+      },
+      errorResponse => {
+        this.errorMessage = errorResponse.error.message;
+        console.error('Error loading pending orders:', errorResponse);
+      }
+    );
+  }
+
+  setPage(page: Page<Order>){
+    this.orders = page.content;
+    this.totalElements = page.totalElements;
+    this.totalPages = page.totalPages;
   }
 }

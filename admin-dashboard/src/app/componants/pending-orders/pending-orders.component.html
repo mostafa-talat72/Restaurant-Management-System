@@ -1,3 +1,6 @@
+<!-- Static design preview only.
+     The component has no data or logic yet; replace these sample rows when wiring the API. -->
+
 <!-- Page Header Start -->
 <div class="container-xxl py-5 bg-dark hero-header mb-5">
   <div class="container text-center my-5 pt-5 pb-4">
@@ -16,14 +19,14 @@
 <!-- Pending Orders Start -->
 <div class="container-xxl py-5">
   <div class="container">
-    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="text-center wow fadeInUp" data-wow-delay="0.1s">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
       <h5 class="section-title ff-secondary text-center text-primary fw-normal">{{ 'pendingOrders.sectionTitle' |
         translate }}</h5>
       <h1 class="mb-5">{{ 'pendingOrders.title' | translate }}</h1>
     </div>
 
-    <!-- Quick stats (static values for now) -->
-    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="pending-stats wow fadeInUp" data-wow-delay="0.1s">
+    <!-- Quick stats (static values) -->
+    <div class="pending-stats wow fadeInUp" data-wow-delay="0.1s">
       <div class="pending-stat">
         <span class="pending-stat-icon pending-stat-icon--pending"><i class="fa fa-clipboard-list"></i></span>
         <div>
@@ -58,7 +61,7 @@
     </div>
 
     <!-- Toolbar: status filter + search (static) -->
-    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="pending-toolbar wow fadeInUp" data-wow-delay="0.1s">
+    <div class="pending-toolbar wow fadeInUp" data-wow-delay="0.1s">
       <div class="filter-chips">
         <button type="button" class="filter-chip active">{{ 'pendingOrders.all' | translate }}</button>
         <button type="button" class="filter-chip">{{ 'pendingOrders.pendingReview' | translate }}</button>
@@ -74,7 +77,7 @@
     </div>
 
     <!-- Orders card -->
-    <div *ngIf="!loading && !errorMessage && orders.length > 0" class="pending-card wow fadeInUp" data-wow-delay="0.1s">
+    <div class="pending-card wow fadeInUp" data-wow-delay="0.1s">
       <div class="table-responsive">
         <table class="table pending-table align-middle mb-0">
           <thead>
@@ -90,19 +93,99 @@
           </thead>
 
           <tbody>
-            <tr *ngFor="let order of orders">
-              <td><span class="order-ref">#{{ order.orderRef }}</span></td>
+            <tr>
+              <td><span class="order-ref">#ORD-1-120126182456</span></td>
               <td>
                 <div class="customer-cell">
-                  <span class="customer-avatar">{{order.user?.charAt(0)}}</span>
-                  <span class="customer-name">{{order.user}}</span>
+                  <span class="customer-avatar">M</span>
+                  <span class="customer-name">mostafa</span>
                 </div>
               </td>
-              <td class="text-nowrap text-muted">{{order.createdAt| date:'MMM dd, h:mm a'}}</td>
-              <td class="text-center">{{order.totalQuantity}}</td>
-              <td class="text-nowrap text-primary fw-bold">${{order.totalPrice}}</td>
-              <td><span class="status-badge {{getStatusStyle(order.orderStatus.code)}}">{{ ('orderStatus.' +
-                  order.orderStatus.code) | translate }}</span></td>
+              <td class="text-nowrap text-muted">Dec 01, 4:24 PM</td>
+              <td class="text-center">10</td>
+              <td class="text-nowrap text-primary fw-bold">$440</td>
+              <td><span class="status-badge status-pending">{{ 'orderStatus.PENDING_KITCHEN_REVIEW' | translate }}</span></td>
+              <td class="text-end">
+                <div class="action-group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-success">
+                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger">
+                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><span class="order-ref">#ORD-2-120126183501</span></td>
+              <td>
+                <div class="customer-cell">
+                  <span class="customer-avatar">S</span>
+                  <span class="customer-name">sara</span>
+                </div>
+              </td>
+              <td class="text-nowrap text-muted">Dec 01, 4:35 PM</td>
+              <td class="text-center">3</td>
+              <td class="text-nowrap text-primary fw-bold">$210</td>
+              <td><span class="status-badge status-pending">{{ 'orderStatus.PENDING_PAYMENT' | translate }}</span></td>
+              <td class="text-end">
+                <div class="action-group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-success">
+                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger">
+                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><span class="order-ref">#ORD-3-120126184212</span></td>
+              <td>
+                <div class="customer-cell">
+                  <span class="customer-avatar">A</span>
+                  <span class="customer-name">ahmed</span>
+                </div>
+              </td>
+              <td class="text-nowrap text-muted">Dec 01, 4:42 PM</td>
+              <td class="text-center">5</td>
+              <td class="text-nowrap text-primary fw-bold">$315</td>
+              <td><span class="status-badge status-progress">{{ 'orderStatus.PREPARING' | translate }}</span></td>
+              <td class="text-end">
+                <div class="action-group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-success">
+                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger">
+                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><span class="order-ref">#ORD-4-120126185830</span></td>
+              <td>
+                <div class="customer-cell">
+                  <span class="customer-avatar">M</span>
+                  <span class="customer-name">mona</span>
+                </div>
+              </td>
+              <td class="text-nowrap text-muted">Dec 01, 4:58 PM</td>
+              <td class="text-center">2</td>
+              <td class="text-nowrap text-primary fw-bold">$120</td>
+              <td><span class="status-badge status-progress">{{ 'orderStatus.OUT_FOR_DELIVERY' | translate }}</span></td>
               <td class="text-end">
                 <div class="action-group">
                   <button type="button" class="btn btn-sm btn-outline-secondary">
@@ -146,50 +229,6 @@
           <span class="page-status">{{ 'pagination.pageOf' | translate: {current: 1, total: 3} }}</span>
         </nav>
       </div>
-    </div>
-
-
-    <div *ngIf="!loading && !errorMessage && orders.length === 0" class="pending-empty pending-empty--empty mt-4 wow fadeInUp"
-      data-wow-delay="0.1s" role="status">
-      <div class="pending-empty-icon">
-        <i class="fa fa-clipboard-check"></i>
-      </div>
-      <span class="pending-empty-eyebrow">{{ 'pendingOrders.emptyEyebrow' | translate }}</span>
-      <h4 class="pending-empty-title">{{ 'pendingOrders.emptyTitle' | translate }}</h4>
-      <p class="pending-empty-text">
-        {{ 'pendingOrders.emptyText' | translate }}
-      </p>
-      <div class="pending-empty-actions">
-        <button type="button" class="btn btn-primary pending-empty-btn" (click)="loadOrders()">
-          <i class="fa fa-sync-alt me-2"></i>{{ 'pendingOrders.refreshList' | translate }}
-        </button>
-      </div>
-    </div>
-
-    <div *ngIf="!loading && errorMessage" class="pending-empty pending-empty--error mt-4 wow fadeInUp" data-wow-delay="0.1s"
-      role="alert">
-      <div class="pending-empty-icon pending-empty-icon--error">
-        <i class="fa fa-exclamation-triangle"></i>
-      </div>
-      <span class="pending-empty-eyebrow pending-empty-eyebrow--error">{{ 'pendingOrders.errorEyebrow' | translate
-        }}</span>
-      <h4 class="pending-empty-title">{{ 'pendingOrders.errorTitle' | translate }}</h4>
-      <p class="pending-empty-text">
-        {{ errorMessage || ('pendingOrders.errorText' | translate) }}
-      </p>
-      <div class="pending-empty-actions">
-        <button type="button" class="btn btn-primary pending-empty-btn" (click)="loadOrders()">
-          <i class="fa fa-redo me-2"></i>{{ 'pendingOrders.retry' | translate }}
-        </button>
-        <button type="button" class="btn btn-outline-secondary pending-empty-btn">
-          <i class="fa fa-headset me-2"></i>{{ 'pendingOrders.contactSupport' | translate }}
-        </button>
-      </div>
-    </div>
-
-    <div *ngIf="loading" class="pending-state text-center" role="status">
-      <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
-      <p class="mt-3 mb-0 text-muted">{{ 'pendingOrders.loading' | translate }}</p>
     </div>
   </div>
 </div>

@@ -44,6 +44,14 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 ## Current Status
 
+### Latest Update (2026-12-08)
+
+- `admin-dashboard` pending-orders is now a pure design preview:
+  - `pending-orders.component.ts` is an empty component class with no data, state, or logic.
+  - `pending-orders.component.html` keeps the full static layout with hard-coded sample rows.
+  - The page is not wired to `GET /orders/pending-orders` yet and is ready for the API work.
+- The admin dashboard production build passes after the change.
+
 ### Working
 
 - Customer sign-up and login.
@@ -55,7 +63,7 @@ All applications communicate through the REST API, with **JWT** used for authent
 - View the customer's orders, order items, and statuses.
 - Staff login through `POST /auth/login-staff`.
 - Route protection for the admin dashboard.
-- Fully designed Pending Orders screen using static sample data.
+- Fully designed Pending Orders screen with a static HTML preview (the component class is empty).
 - English/Arabic translations with RTL support in both front-end apps.
 - BPMN order process with an automatic validation worker.
 - Automatic seeding for roles and order statuses.
@@ -64,7 +72,7 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 | Area | Current State |
 |---|---|
-| Admin Pending Orders | UI complete, but still uses static data |
+| Admin Pending Orders | HTML design preview only; component class is empty and no API calls |
 | Admin Logout | Button exists in the header as UI only |
 | Admin API Integration | Login works, but there is no auth interceptor yet |
 | Order Workflow | Process starts and auto-validation works; task completion APIs are missing |
@@ -172,10 +180,10 @@ flowchart LR
 - Stores the JWT and staff data in `sessionStorage`.
 - Protects `/pending-orders` with `AuthGuard`.
 - Prevents logged-in staff from visiting the login page using `LoginGuard`.
-- Fully designed Pending Orders screen:
-  - Order cards
-  - Status badges
-  - Customer, time, and total information
+- Pending Orders page is a static design preview:
+  - `pending-orders.component.ts` is an empty class with no data or logic.
+  - `pending-orders.component.html` contains the full layout with hard-coded sample rows.
+  - Stats, filters, search, table, and pagination are markup only.
 - English/Arabic translations and RTL support.
 - Logout button is currently UI only and is not wired to the logout logic.
 
@@ -601,7 +609,7 @@ http://localhost:6060/login
 
 ## Known Limitations
 
-- The admin dashboard does not load orders from the API yet.
+- The admin dashboard does not load orders from the API yet; the pending-orders component class is empty and the page is static HTML.
 - The admin dashboard has no auth interceptor.
 - The admin logout button is UI only.
 - There is no API or UI for completing workflow tasks.

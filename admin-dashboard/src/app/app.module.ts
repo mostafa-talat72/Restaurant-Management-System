@@ -2,7 +2,7 @@ import {RouterModule, Routes} from '@angular/router';
 import {AppComponent} from './app.component';
 import {APP_INITIALIZER, NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
-import {HttpClient, HttpClientModule} from '@angular/common/http';
+import {HTTP_INTERCEPTORS, HttpClient, HttpClientModule} from '@angular/common/http';
 import {TranslateLoader, TranslateModule, TranslateService} from '@ngx-translate/core';
 import {HeaderComponent} from './componants/header/header.component';
 import {FooterComponent} from './componants/footer/footer.component';
@@ -12,6 +12,7 @@ import {TranslateJsonLoader} from '../translate/translate-json-loader';
 import {APP_LANGS, applyLanguage, storedLang} from '../translate/language';
 import { AuthGuard } from 'src/gaurd/auth.guard';
 import { LoginGuard } from 'src/gaurd/login.guard';
+import { AuthInterceptor } from 'src/interceptor/auth.interceptor';
 
 export function translateLoaderFactory(http: HttpClient): TranslateLoader {
   return new TranslateJsonLoader(http);
@@ -60,6 +61,9 @@ export const routes: Routes = [
       useFactory: languageInitFactory,
       deps: [TranslateService],
       multi: true
+    },
+    {
+      provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true
     }
   ],
   bootstrap: [

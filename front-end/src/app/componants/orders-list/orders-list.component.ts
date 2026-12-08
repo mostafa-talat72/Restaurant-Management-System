@@ -30,7 +30,8 @@ export class OrdersListComponent implements OnInit {
 
   getOrders(): void {
     this.orderService.getMyOrders(this.page, this.pageSize).subscribe(
-      response => this.setPage(response)
+      successResponse => this.setPage(successResponse),
+      errorResponse => this.errorMessage = errorResponse.error.message
     );
     this.showOrderItems = null;
   }

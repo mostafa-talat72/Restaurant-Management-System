@@ -113,10 +113,10 @@
     </div>
 
     <!-- ============================================================
-         EMPTY STATE (design only - not wired)
-         When wiring, show this instead of the orders card:
+        EMPTY STATE (design only - not wired)
+        When wiring, show this instead of the orders card:
          *ngIf="!loading && !error && orders.length === 0"
-         ============================================================ -->
+        ============================================================ -->
     <div *ngIf="!errorMessage && orders.length == 0" class="orders-empty mt-4 wow fadeInUp" data-wow-delay="0.1s"
       role="status">
       <div class="orders-empty-icon">
