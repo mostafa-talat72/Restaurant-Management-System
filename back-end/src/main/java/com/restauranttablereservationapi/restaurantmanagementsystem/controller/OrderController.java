@@ -42,4 +42,10 @@ public class OrderController {
     }
 
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CASHIER', 'KITCHEN', 'DELIVERY')")
+    @GetMapping("/order-details/{id}")
+    public ResponseEntity<OrderDTO> getOrderDetails(@PathVariable("id") Long id){
+        return ResponseEntity.ok(orderService.getOrderById(id));
+    }
+
 }

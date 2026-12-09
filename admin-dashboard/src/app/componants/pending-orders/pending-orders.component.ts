@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Order } from 'src/model/order';
 import { Page } from 'src/model/page';
 import { OrderService } from 'src/service/order.service';
+import { StyleService } from 'src/service/style.service';
 
 // UI-only component.
 // Add state, API integration, and handlers here when wiring the pending-orders page.
@@ -11,7 +12,6 @@ import { OrderService } from 'src/service/order.service';
   styleUrls: ['./pending-orders.component.css']
 })
 export class PendingOrdersComponent implements OnInit {
-
 
   orders: Order[] = [];
   errorMessage: string = '';
@@ -26,7 +26,7 @@ export class PendingOrdersComponent implements OnInit {
   }
 
 
-  constructor(private orderService: OrderService) {}
+  constructor(private orderService: OrderService, private styleService: StyleService) {}
 
   loadPendingOrders() {
     this.orderService.getPendingOrders(this.page, this.pageSize).subscribe(
@@ -35,7 +35,7 @@ export class PendingOrdersComponent implements OnInit {
         console.log('Pending orders loaded successfully:', successResponse);
       },
       errorResponse => {
-        this.errorMessage = errorResponse.error.message;
+        this.errorMessage = errorResponse?.error?.message || 'Unable to load pending orders.';
         console.error('Error loading pending orders:', errorResponse);
       }
     );
@@ -46,4 +46,20 @@ export class PendingOrdersComponent implements OnInit {
     this.totalElements = page.totalElements;
     this.totalPages = page.totalPages;
   }
+
+  getStatusStyle(statusCode: string): string{
+    return this.styleService.getStatusStyle(statusCode);
+  }
+
+  onPageSizeChange(newPageSize: number): void {
+    this.pageSize = newPageSize;
+    this.page = 1;
+    this.loadPendingOrders();
+  }
+
+  onPageChange(newPage: number): void {
+    this.page = newPage;
+    this.loadPendingOrders();
+  }
+
 }

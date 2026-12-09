@@ -29,7 +29,7 @@ public class SecurityConfig {
         http.cors(Customizer.withDefaults());
 
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers("/auth/**","/v3/**", "/swagger-ui/**").permitAll()
                 .anyRequest().authenticated()
         );
 

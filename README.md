@@ -4,7 +4,7 @@ A full-stack restaurant management system built as a final project. It covers th
 
 **Repository:** [mostafa-talat72/Restaurant-Management-System](https://github.com/mostafa-talat72/Restaurant-Management-System)
 
-> **Current stage:** Advanced MVP. The customer app works end-to-end, the admin dashboard has a working staff login and route protection, and the order workflow is actively being developed.
+> **Current stage:** Advanced MVP. The customer app works end-to-end, the admin dashboard has a working staff login, protected routes, an API-driven pending-orders list, and an order-details page. The order workflow is actively being developed.
 
 ---
 
@@ -35,7 +35,7 @@ The project is split into three independent applications:
 | Application | Purpose | Port |
 |---|---|---|
 | **front-end** | Customer app: sign-up, menu, cart, orders, chefs | `4200` |
-| **admin-dashboard** | Staff dashboard: login, pending orders | `6060` |
+| **admin-dashboard** | Staff dashboard: login, pending orders, order details | `6060` |
 | **back-end** | REST API, database, JWT security, Camunda workflow | `8085` |
 
 All applications communicate through the REST API, with **JWT** used for authentication.
@@ -44,12 +44,14 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 ## Current Status
 
-### Latest Update (2026-12-08)
+### Latest Update (2026-12-09)
 
-- Admin pending-orders now loads data from `GET /orders/pending-orders` through `OrderService` and the new `AuthInterceptor`.
-- The component stores the returned page in `orders`, but the template still renders hard-coded sample rows, static stats, filters, and pagination.
-- Rendering the API data in the table and adding loading, error, and empty states are the next step.
-- Admin dashboard and customer app production builds pass; the backend compiles.
+- The admin pending-orders table now renders live data from `GET /orders/pending-orders`, including status badges, a page-size selector, and server-side pagination. The View action opens a dedicated order-details page.
+- Added a guarded `/order-details/:id` page. The order header and line items come from the new `GET /orders/order-details/{id}` endpoint; customer, payment, timeline, metadata, totals, and action sections are still static placeholders.
+- Hardened the order-details template against missing data, fixed product image paths to resolve from the app's `assets` folder, and made admin API error handlers null-safe.
+- Implemented `getOrderById` and restricted the staff order-details endpoint to `ADMIN`, `CASHIER`, `KITCHEN`, and `DELIVERY`.
+- Added springdoc-openapi `3.1.1` with Swagger UI at `/swagger-ui/index.html` and OpenAPI JSON at `/v3/api-docs`. Both are public in the security configuration for local development.
+- The admin production build passes; the backend compiles and starts successfully.
 
 ### Working
 
@@ -62,7 +64,10 @@ All applications communicate through the REST API, with **JWT** used for authent
 - View the customer's orders, order items, and statuses.
 - Staff login through `POST /auth/login-staff`.
 - Route protection for the admin dashboard.
-- JWT interceptor and pending-orders API data loading in the admin dashboard.
+- JWT interceptor and API-driven pending-orders table with status badges, page-size selection, and server-side pagination in the admin dashboard.
+- Guarded admin order-details page with an API-driven order header and item lines.
+- Staff endpoint for full order details.
+- Swagger UI and OpenAPI documentation.
 - English/Arabic translations with RTL support in both front-end apps.
 - BPMN order process with an automatic validation worker.
 - Automatic seeding for roles and order statuses.
@@ -71,10 +76,11 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 | Area | Current State |
 |---|---|
-| Admin Pending Orders | API data is loaded into the component, but the template still uses hard-coded rows |
-| Admin API Integration | Login, JWT interceptor, and pending-orders request are implemented; template rendering is pending |
+| Admin Pending Orders | Table, status badges, page size, and pagination use live API data; stats, filter chips, search, and Accept/Reject actions are still static |
+| Admin Order Details | Header and item lines use the API; customer, payment, timeline, metadata, totals, and action buttons are static; loading/error/empty states are missing |
+| Admin API Integration | Staff login, JWT interceptor, pending-orders, and order-details requests are implemented; shared loading and error UI is pending |
 | Order Workflow | Process starts and auto-validation works; task completion APIs are missing |
-| Order Service | Some operations are still `TODO` (get by status/ID/process key, update totals, cancel, delete) |
+| Order Service | `getOrderById` is implemented; get-by-status, get-by-process-key, `getOrderEntityById`, update totals, cancel, and delete remain `TODO` |
 | Contact Page | UI only; the form does not submit to the backend |
 | Demo Data | No complete seed for products, categories, chefs, or staff users |
 | Automated Tests | Specs exist, but service specs are missing `HttpClientTestingModule` |
@@ -119,6 +125,7 @@ flowchart LR
 - Lombok
 - Oracle JDBC (`ojdbc17`)
 - Camunda 8 (`camunda-spring-boot-3-starter 8.10.0`)
+- springdoc-openapi `3.1.1` (Swagger UI / OpenAPI)
 - Maven Wrapper
 
 ---
@@ -176,24 +183,30 @@ flowchart LR
 - Uses `POST /auth/login-staff`.
 - The backend rejects accounts with the `CUSTOMER` role.
 - Stores the JWT and staff data in `sessionStorage`.
-- Protects `/pending-orders` with `AuthGuard`.
+- Protects `/pending-orders` and `/order-details/:id` with `AuthGuard`.
 - Prevents logged-in staff from visiting the login page using `LoginGuard`.
 - `AuthInterceptor` attaches the JWT and `Accept-Language` to admin API requests.
-- `OrderService` calls `GET /orders/pending-orders`, and the component loads the first page into `orders`.
-- The Pending Orders template is still static:
-  - Hard-coded sample rows.
-  - Static stats, filters, search, and pagination.
-  - API errors are stored in `errorMessage` but not rendered.
+- `OrderService` calls `GET /orders/pending-orders` and `GET /orders/order-details/{id}`.
+- Pending Orders page:
+  - Live table with order reference, customer, date, quantity, total, and status.
+  - Color-coded status badges from `StyleService`.
+  - Page-size selector and server-side pagination backed by the API.
+  - The View action navigates to `/order-details/:id`.
+  - Stats, filter chips, search, and Accept/Reject buttons are still static.
+- Order Details page:
+  - Guarded route at `/order-details/:id`.
+  - Order reference, status, creation date, item count, and item lines come from the API.
+  - Customer, delivery, payment, timeline, order metadata, notes, and totals are still static placeholders.
+  - Accept/Reject buttons are design-only; Contact uses a static `tel:` link.
 - English/Arabic translations and RTL support.
 - Logout clears `sessionStorage` and redirects to `/login`.
 
 #### Still Needed in the Admin Dashboard
 
-- Render `orders` in the table with `*ngFor` and bind all order fields.
-- Add loading, error, and empty states.
-- Bind the stats, filters, search, page size, and pagination to real data.
-- Add order status action buttons.
-- Show full order details.
+- Add loading, error, and empty states, and render the stored `errorMessage` / `messageError`.
+- Bind the stats, filter chips, search, and action buttons to real data.
+- Replace the remaining order-details placeholders with API data and calculated totals.
+- Add order status action buttons for the workflow.
 
 ### Back-End
 
@@ -203,7 +216,7 @@ flowchart LR
 - Staff login.
 - BCrypt password hashing.
 - JWT issuance.
-- JWT filter on every request except `/auth/**`.
+- JWT filter on every request except `/auth/**`, `/v3/**`, and `/swagger-ui/**`.
 - Unauthorized requests return `401`.
 
 #### Data Management
@@ -212,7 +225,7 @@ flowchart LR
 - **Products:** read, search, filter by category, create, update, delete, bulk operations.
 - **Chefs:** read, create, update, delete.
 - **Contacts:** read, create, delete.
-- **Orders:** create, list customer orders, list pending orders based on staff role.
+- **Orders:** create, list customer orders, list pending orders based on staff role, and fetch a single order with its items for staff.
 
 #### Security and Permissions
 
@@ -221,11 +234,13 @@ flowchart LR
   - `http://localhost:4200`
   - `http://localhost:6060`
 - Method security enabled.
-- `GET /orders/pending-orders` is available to:
+- `GET /orders/pending-orders` and `GET /orders/order-details/{id}` are available to:
   - `ADMIN`
   - `CASHIER`
   - `KITCHEN`
   - `DELIVERY`
+- `/v3/**` and `/swagger-ui/**` are public for OpenAPI and Swagger UI.
+- `/auth/**` is public; business endpoints require a bearer token.
 
 ---
 
@@ -371,10 +386,10 @@ Restaurant Management System/
 │
 ├── admin-dashboard/             # Staff dashboard
 │   └── src/
-│       ├── app/componants/      # Header / Footer / Login / Pending Orders
+│       ├── app/componants/      # Header / Footer / Login / Pending Orders / Order Details
 │       ├── gaurd/               # Route guards
 │       ├── interceptor/         # JWT + Accept-Language
-│       ├── model/               # Order / Product / Category / Page models
+│       ├── model/               # Order / Order Item / Order Status / Product / Category / Page models
 │       ├── service/             # Auth, order, and status-style services
 │       └── assets/i18n/         # en.json / ar.json
 │
@@ -420,14 +435,14 @@ Update the connection settings in:
 back-end/src/main/resources/application.yaml
 ```
 
-Current development configuration:
+Current local configuration shape:
 
 ```yaml
 spring:
   datasource:
     url: jdbc:oracle:thin:@//localhost:1521/orclpdb
-    username: EWALLET
-    password: 123456
+    username: <your-db-username>
+    password: <your-db-password>
 ```
 
 Hibernate is configured with:
@@ -440,7 +455,7 @@ jpa:
 
 Tables are created or updated automatically.
 
-> Move database credentials and the JWT secret to environment variables before using this in production.
+> Use your own local Oracle credentials. Do not commit real database passwords or the JWT secret; override them with environment variables or a local, untracked configuration.
 
 ### 2. Start Camunda
 
@@ -591,6 +606,7 @@ http://localhost:6060/login
 | `POST` | `/orders` | Create an order |
 | `GET` | `/orders/my-orders` | List the current user's orders |
 | `GET` | `/orders/pending-orders` | List pending orders for staff |
+| `GET` | `/orders/order-details/{id}` | Get one order with its items for staff |
 
 ### Chefs and Contacts
 
@@ -610,13 +626,14 @@ http://localhost:6060/login
 
 ## Known Limitations
 
-- The admin pending-orders component loads API data, but the template still renders hard-coded sample rows and static controls.
-- Admin API errors are not displayed, and there is no loading state.
+- The admin pending-orders stats, filter chips, search, and Accept/Reject actions are still static; the table, page-size selector, and pagination use live data.
+- The order-details page only binds the order header and item lines. Customer, delivery, payment, timeline, metadata, totals, and action buttons are placeholders.
+- Admin API errors are stored in `errorMessage` / `messageError` but are not rendered, and there are no loading or empty states.
 - There is no API or UI for completing workflow tasks.
 - Some `OrderService` operations are still `TODO`:
   - `getOrdersByStatus`
-  - `getOrderById`
   - `getOrderByProcessInstanceKey`
+  - `getOrderEntityById`
   - `updateTotals`
   - `cancelOrder`
   - `deleteOrder`
@@ -631,17 +648,18 @@ http://localhost:6060/login
 
 ## Next Steps
 
-1. Render the pending-orders API data in the template and add loading, error, and empty states.
-2. Bind the stats, filters, search, page size, and pagination to real data.
-3. Move the Camunda process start to after the order transaction commits.
-4. Add endpoints for Camunda task completion and order status changes.
-5. Add Kitchen, Payment, and Delivery actions to the admin dashboard.
-6. Complete the missing `OrderService` methods.
-7. Add seed data for products, categories, chefs, and staff accounts.
-8. Connect the contact page to the API.
-9. Enforce role-based authorization for CRUD operations.
-10. Fix the service specs and add meaningful unit and integration tests.
-11. Add optional Docker Compose support for Oracle and Camunda.
+1. Add loading, error, and empty states to the admin pages and render API errors.
+2. Bind the pending-orders stats, filter chips, search, and Accept/Reject actions to real data.
+3. Replace the order-details placeholders with API data and calculated totals, then wire its actions.
+4. Move the Camunda process start to after the order transaction commits.
+5. Add endpoints for Camunda task completion and order status changes.
+6. Add Kitchen, Payment, and Delivery actions to the admin dashboard.
+7. Complete the missing `OrderService` methods.
+8. Add seed data for products, categories, chefs, and staff accounts.
+9. Connect the contact page to the API.
+10. Enforce role-based authorization for CRUD operations.
+11. Fix the service specs and add meaningful unit and integration tests.
+12. Add optional Docker Compose support for Oracle and Camunda.
 
 ---
 
@@ -658,7 +676,9 @@ http://localhost:6060/login
 - Admin API calls send the JWT and `Accept-Language` through the admin `AuthInterceptor`.
 - Backend error messages support English and Arabic through `Accept-Language`.
 - CORS is currently limited to the local development origins.
-- The JWT secret and database credentials in `application.yaml` are for development only.
+- springdoc-openapi is pinned to `3.1.x` for Spring Boot 4.1 / Spring Data 4.1. The older 2.8.x line references the moved `org.springframework.data.util.TypeInformation` class and fails at startup.
+- Swagger UI and `/v3/api-docs` are public for local development; restrict them before production.
+- Database credentials and the JWT secret are local development values. Use environment variables or an untracked local configuration and never commit production secrets.
 
 ---
 
@@ -669,6 +689,8 @@ http://localhost:6060/login
 | Customer App | http://localhost:4200 |
 | Admin Dashboard | http://localhost:6060 |
 | Back-End API | http://localhost:8085 |
+| Swagger UI | http://localhost:8085/swagger-ui/index.html |
+| OpenAPI JSON | http://localhost:8085/v3/api-docs |
 | Camunda REST | http://localhost:8080 |
 | Oracle DB | `localhost:1521/orclpdb` |
 
@@ -676,4 +698,4 @@ http://localhost:6060/login
 
 ## Summary
 
-The project has reached a working MVP for the customer journey, with a solid backend foundation and JWT security. The main focus now is rendering the pending-orders API data in the admin dashboard and completing the Camunda order workflow, including task completion, status transitions, and staff actions.
+The project has reached a working MVP for the customer journey, with a solid backend foundation and JWT security. The admin dashboard now renders pending orders and order details from the API. The main focus is adding loading, error, and empty states, completing the remaining order-details data, and finishing the Camunda order workflow with task completion, status transitions, and staff actions.

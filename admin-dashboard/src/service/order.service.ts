@@ -19,4 +19,11 @@ export class OrderService {
           );
   }
 
+
+  getOrderDetails(id: number): Observable<Order> {
+    return this.http.get<Order>(`${this.baseUrl}/order-details/${id}`)
+          .pipe(
+            response => response
+          );
+  }
 }

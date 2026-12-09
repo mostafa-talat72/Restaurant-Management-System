@@ -60,6 +60,8 @@ public class AuthFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getRequestURI().startsWith("/auth");
+        return request.getRequestURI().startsWith("/auth") ||
+                request.getRequestURI().startsWith("/v3") ||
+                request.getRequestURI().startsWith("/swagger-ui");
     }
 }

@@ -93,102 +93,23 @@
           </thead>
 
           <tbody>
-            <tr>
-              <td><span class="order-ref">#ORD-1-120126182456</span></td>
+            <tr *ngFor="let order of orders">
+              <td><span class="order-ref">#{{order.orderRef}}</span></td>
               <td>
                 <div class="customer-cell">
-                  <span class="customer-avatar">M</span>
-                  <span class="customer-name">mostafa</span>
+                  <span class="customer-avatar">{{order.user.charAt(0)}}</span>
+                  <span class="customer-name">{{order.user}}</span>
                 </div>
               </td>
-              <td class="text-nowrap text-muted">Dec 01, 4:24 PM</td>
-              <td class="text-center">10</td>
-              <td class="text-nowrap text-primary fw-bold">$440</td>
-              <td><span class="status-badge status-pending">{{ 'orderStatus.PENDING_KITCHEN_REVIEW' | translate }}</span></td>
+              <td class="text-nowrap text-muted">{{order.createdAt | date:'short'}}</td>
+              <td class="text-center">{{order.totalQuantity}}</td>
+              <td class="text-nowrap text-primary fw-bold">${{order.totalPrice | number:'1.2-2'}}</td>
+              <td><span class="status-badge {{getStatusStyle(order.orderStatus.code)}}">{{order.orderStatus.name|
+                  translate}}</span></td>
               <td class="text-end">
                 <div class="action-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary">
-                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-success">
-                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-outline-danger">
-                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><span class="order-ref">#ORD-2-120126183501</span></td>
-              <td>
-                <div class="customer-cell">
-                  <span class="customer-avatar">S</span>
-                  <span class="customer-name">sara</span>
-                </div>
-              </td>
-              <td class="text-nowrap text-muted">Dec 01, 4:35 PM</td>
-              <td class="text-center">3</td>
-              <td class="text-nowrap text-primary fw-bold">$210</td>
-              <td><span class="status-badge status-pending">{{ 'orderStatus.PENDING_PAYMENT' | translate }}</span></td>
-              <td class="text-end">
-                <div class="action-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary">
-                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-success">
-                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-outline-danger">
-                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><span class="order-ref">#ORD-3-120126184212</span></td>
-              <td>
-                <div class="customer-cell">
-                  <span class="customer-avatar">A</span>
-                  <span class="customer-name">ahmed</span>
-                </div>
-              </td>
-              <td class="text-nowrap text-muted">Dec 01, 4:42 PM</td>
-              <td class="text-center">5</td>
-              <td class="text-nowrap text-primary fw-bold">$315</td>
-              <td><span class="status-badge status-progress">{{ 'orderStatus.PREPARING' | translate }}</span></td>
-              <td class="text-end">
-                <div class="action-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary">
-                    <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-success">
-                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-outline-danger">
-                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td><span class="order-ref">#ORD-4-120126185830</span></td>
-              <td>
-                <div class="customer-cell">
-                  <span class="customer-avatar">M</span>
-                  <span class="customer-name">mona</span>
-                </div>
-              </td>
-              <td class="text-nowrap text-muted">Dec 01, 4:58 PM</td>
-              <td class="text-center">2</td>
-              <td class="text-nowrap text-primary fw-bold">$120</td>
-              <td><span class="status-badge status-progress">{{ 'orderStatus.OUT_FOR_DELIVERY' | translate }}</span></td>
-              <td class="text-end">
-                <div class="action-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary">
+                  <button type="button" class="btn btn-sm btn-outline-secondary"
+                    [routerLink]="['/order-details', order.id]">
                     <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
                   </button>
                   <button type="button" class="btn btn-sm btn-success">
@@ -207,26 +128,33 @@
       <!-- Card footer: page size + pagination (static markup) -->
       <div class="pending-footer">
         <div class="page-size">
-          <label class="form-label mb-0">{{ 'pendingOrders.pageSize' | translate }}</label>
-          <select class="form-select form-select-sm w-auto">
-            <option>5</option>
-            <option selected>10</option>
-            <option>20</option>
-            <option>50</option>
+          <label for="pageSize" class="form-label mb-0">{{ 'products.pageSize' | translate }}</label>
+          <select id="pageSize" class="form-select form-select-sm w-auto" [ngModel]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizes" [ngValue]="size">{{ size }}</option>
           </select>
         </div>
 
         <nav class="menu-pagination" [attr.aria-label]="'pagination.label' | translate">
-          <ul class="pagination">
-            <li class="page-item disabled"><span class="page-link">&laquo;&laquo;</span></li>
-            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
-            <li class="page-item active"><span class="page-link">1</span></li>
-            <li class="page-item"><a class="page-link" href="#">2</a></li>
-            <li class="page-item"><a class="page-link" href="#">3</a></li>
-            <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
-            <li class="page-item"><a class="page-link" href="#">&raquo;&raquo;</a></li>
-          </ul>
-          <span class="page-status">{{ 'pagination.pageOf' | translate: {current: 1, total: 3} }}</span>
+          <ngb-pagination [collectionSize]="totalElements" [page]="page" [pageSize]="pageSize" [maxSize]="5"
+            [rotate]="true" [boundaryLinks]="true" [directionLinks]="true" (pageChange)="onPageChange($event)">
+            <ng-template ngbPaginationFirst>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.first' | translate">&laquo;&laquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationPrevious>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.previous' | translate">&laquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationNext>
+              <span class="page-arrow" aria-hidden="true" [attr.title]="'pagination.next' | translate">&raquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationLast>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.last' | translate">&raquo;&raquo;</span>
+            </ng-template>
+          </ngb-pagination>
+          <span class="page-status">{{ 'pagination.pageOf' | translate: {current: page, total: totalPages} }}</span>
         </nav>
       </div>
     </div>

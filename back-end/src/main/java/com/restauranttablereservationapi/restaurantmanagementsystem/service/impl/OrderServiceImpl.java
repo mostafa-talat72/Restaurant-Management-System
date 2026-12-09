@@ -142,9 +142,9 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     @Override
     public OrderDTO getOrderById(Long id) {
-        // TODO: orderRepo.findWithItemsById(id) orElseThrow
-        // NotFoundException("order.not.found", id), mapped to OrderDTO.
-        throw new UnsupportedOperationException("TODO: implement getOrderById");
+        return orderMapper.convertFromOrderToOrderDto(
+                findOrderOrThrow(id)
+        );
     }
 
     @Transactional(readOnly = true)
