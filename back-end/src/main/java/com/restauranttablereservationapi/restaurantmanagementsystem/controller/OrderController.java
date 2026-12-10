@@ -1,9 +1,6 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.controller;
 
-import com.restauranttablereservationapi.restaurantmanagementsystem.dto.AuthResponseDTO;
-import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderDTO;
-import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderRequestDTO;
-import com.restauranttablereservationapi.restaurantmanagementsystem.dto.UserRequestDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.*;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.AuthService;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.OrderService;
 import jakarta.validation.Valid;
@@ -48,4 +45,11 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrderById(id));
     }
 
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'CASHIER', 'KITCHEN', 'DELIVERY')")
+    @PostMapping("/complete-task/{id}")
+    public ResponseEntity<OrderDTO> completeTask(@PathVariable("id") Long orderId,
+                                                 @Valid @RequestBody(required = false) TaskDecision decision) {
+        return ResponseEntity.ok(orderService.completeTask(orderId, decision));
+    }
 }

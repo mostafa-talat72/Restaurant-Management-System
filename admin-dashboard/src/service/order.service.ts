@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { Order } from 'src/model/order';
 import { Page } from 'src/model/page';
+import { TaskDecision } from 'src/model/task-decision';
 
 @Injectable({
   providedIn: 'root'
@@ -22,6 +23,13 @@ export class OrderService {
 
   getOrderDetails(id: number): Observable<Order> {
     return this.http.get<Order>(`${this.baseUrl}/order-details/${id}`)
+          .pipe(
+            response => response
+          );
+  }
+
+  completeTask(orderId: number, decision?: TaskDecision): Observable<Order> {
+    return this.http.post<Order>(`${this.baseUrl}/complete-task/${orderId}`, decision)
           .pipe(
             response => response
           );

@@ -46,7 +46,7 @@ public class OrderItemServiceImpl implements OrderItemService {
     private OrderItem findOrderItemOrThrow(Long id){
         return orderItemRepo.findById(id).orElseThrow(
                 () -> new NotFoundException(
-                        messageResolver.resolve("", id)
+                        messageResolver.resolve("orderItem.not.found", id)
                 )
         );
     }

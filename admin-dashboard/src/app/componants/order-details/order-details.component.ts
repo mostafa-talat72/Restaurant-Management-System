@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Order } from 'src/model/order';
+import { TaskDecision } from 'src/model/task-decision';
 import { OrderService } from 'src/service/order.service';
 import { StyleService } from 'src/service/style.service';
 
@@ -40,5 +41,20 @@ export class OrderDetailsComponent implements OnInit{
 
   getStatusStyle(statusCode: string): string {
     return this.styleService.getStatusStyle(statusCode);
+  }
+
+
+  completeTask(orderId: number, decision: boolean){
+    const taskDecision = new TaskDecision(decision);
+
+    this.orderService.completeTask(orderId, taskDecision).subscribe(
+      successResponse => {
+        this.order = successResponse;
+      },
+      errorResponse => {
+        this.messageError = errorResponse?.error?.message || 'Unable to load order details.';
+      }
+    );
+
   }
 }

@@ -3,10 +3,8 @@ package com.restauranttablereservationapi.restaurantmanagementsystem.service.imp
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.*;
 import com.restauranttablereservationapi.restaurantmanagementsystem.exception.BadRequestException;
 import com.restauranttablereservationapi.restaurantmanagementsystem.exception.NotFoundException;
-import com.restauranttablereservationapi.restaurantmanagementsystem.helper.MessageResolver;
-import com.restauranttablereservationapi.restaurantmanagementsystem.helper.OrderStatusCode;
-import com.restauranttablereservationapi.restaurantmanagementsystem.helper.RepoHelper;
-import com.restauranttablereservationapi.restaurantmanagementsystem.helper.RoleEnum;
+import com.restauranttablereservationapi.restaurantmanagementsystem.exception.UnauthorizedException;
+import com.restauranttablereservationapi.restaurantmanagementsystem.helper.*;
 import com.restauranttablereservationapi.restaurantmanagementsystem.mapper.OrderMapper;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.*;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.OrderRepo;
@@ -14,6 +12,7 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Service
@@ -99,16 +99,7 @@ public class OrderServiceImpl implements OrderService {
                 .map(RoleDTO::getCode).toList();
         System.out.println("----------------------->" + roles);
 
-        List<String> orderStatusCodes = userDTO.getRoles().stream()
-                .filter(Objects::nonNull)
-                .map(RoleDTO::getOrderStatuses)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream)
-                .filter(Objects::nonNull)
-                .map(OrderStatusDTO::getCode)
-                .distinct()
-                .toList();
-
+        List<String> orderStatusCodes = getOrderStatusCodeOfUser(userDTO.getRoles());
         System.out.println("----------------------->" + orderStatusCodes);
 
         Page<Order> orders = orderRepo.findOrdersByCodes(orderStatusCodes, pageable);
@@ -130,21 +121,136 @@ public class OrderServiceImpl implements OrderService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     @Override
-    public Page<OrderDTO> getOrdersByStatus(String code, Integer page, Integer size) {
-        // TODO: validate the code through
-        // orderStatusService.getOrderStatusEntityByCode(code) (404 on unknown),
-        // then orderRepo.findByOrderStatus_CodeOrderByIdDesc(code, pageable).
-        throw new UnsupportedOperationException("TODO: implement getOrdersByStatus");
+    public OrderDTO completeTask(Long orderId, TaskDecision taskDecision) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        UserDTO userDTO = userService.getUserByUsername(username);
+        Order order = findOrderOrThrow(orderId);
+        if (Objects.isNull(order.getProcessInstanceKey())) {
+            throw new BadRequestException(
+                    messageResolver.resolve("order.process.not.started", orderId)
+            );
+        }
+
+        String currentStatus = order.getOrderStatus().getCode();
+        List<String> orderStatusCodes = getOrderStatusCodeOfUser(userDTO.getRoles());
+        if (!orderStatusCodes.contains(currentStatus)) {
+            throw new BadRequestException(
+                    messageResolver.resolve("order.task.not.allowed", orderId, currentStatus)
+            );
+        }
+
+        // Switch on the enum, not on code.name(): case labels must be compile-time
+        // constants and an enum constant is; Enum.name() is not.
+        switch (OrderStatusCode.valueOf(currentStatus)) {
+            case PENDING_KITCHEN_REVIEW:
+                completeKitchenReview(order, requireDecision(taskDecision));
+                break;
+            case PENDING_PAYMENT:
+                completePayment(order, requireDecision(taskDecision));
+                break;
+            case PREPARING:
+                completeOrderExecution(order);
+                break;
+            case OUT_FOR_DELIVERY:
+                completeDelivery(order);
+                break;
+            default:
+                throw new BadRequestException(
+                        messageResolver.resolve("order.task.not.available", orderId, currentStatus)
+                );
+        }
+
+        return orderMapper.convertFromOrderToOrderDto(findOrderOrThrow(orderId));
+    }
+
+    private void completeKitchenReview(Order order, boolean approved) {
+        String decision = approved
+                ? OrderDecisionValue.APPROVE.name()
+                : OrderDecisionValue.REJECT.name();
+
+        workFlowService.completeTask(
+                order.getProcessInstanceKey(),
+                OrderProcessElementId.kitchenReviewTaskId.name(),
+                Map.of(OrderProcessVariable.kitchenReviewStatus.name(), decision)
+        );
+
+        updateOrderStatus(
+                order.getId(),
+                approved
+                        ? OrderStatusCode.PENDING_PAYMENT.name()
+                        : OrderStatusCode.REJECTED_KITCHEN.name()
+        );
+    }
+
+    private void completePayment(Order order, boolean approved) {
+        String decision = approved
+                ? OrderDecisionValue.APPROVE.name()
+                : OrderDecisionValue.REJECT.name();
+
+        workFlowService.completeTask(
+                order.getProcessInstanceKey(),
+                OrderProcessElementId.paymentOrderId.name(),
+                Map.of(OrderProcessVariable.paymentStatus.name(), decision)
+        );
+
+        updateOrderStatus(
+                order.getId(),
+                approved
+                        ? OrderStatusCode.PREPARING.name()
+                        : OrderStatusCode.REJECTED_PAYMENT.name()
+        );
+    }
+
+    private void completeOrderExecution(Order order) {
+        workFlowService.completeTask(
+                order.getProcessInstanceKey(),
+                OrderProcessElementId.orderExecutionTaskId.name(),
+                Map.of()
+        );
+
+        updateOrderStatus(order.getId(), OrderStatusCode.OUT_FOR_DELIVERY.name());
+    }
+
+    private void completeDelivery(Order order) {
+        workFlowService.completeTask(
+                order.getProcessInstanceKey(),
+                OrderProcessElementId.readyAndDeliveryTaskId.name(),
+                Map.of()
+        );
+
+        updateOrderStatus(order.getId(), OrderStatusCode.COMPLETED.name());
+    }
+
+    private boolean requireDecision(TaskDecision taskDecision) {
+        if (taskDecision == null || taskDecision.getDecision() == null) {
+            throw new BadRequestException(messageResolver.resolve("order.decision.required"));
+        }
+        return taskDecision.getDecision();
     }
 
     @Transactional(readOnly = true)
     @Override
     public OrderDTO getOrderById(Long id) {
-        return orderMapper.convertFromOrderToOrderDto(
+        OrderDTO orderDTO = orderMapper.convertFromOrderToOrderDto(
                 findOrderOrThrow(id)
         );
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        UserDTO userDTO = userService.getUserByUsername(username);
+       boolean canAccess= userDTO.getRoles().stream()
+               .filter(Objects::nonNull)
+               .map(RoleDTO::getOrderStatuses)
+               .filter(Objects::nonNull)
+               .flatMap(List::stream)
+               .filter(Objects::nonNull)
+               .anyMatch(orderStatusDTO -> orderStatusDTO.getCode().equals(orderDTO.getOrderStatus().getCode()));
+       if(!canAccess) {
+           throw new AccessDeniedException(
+                   messageResolver.resolve("error.forbidden")
+           );
+       }
+        return orderDTO;
     }
 
     @Transactional(readOnly = true)
@@ -155,14 +261,7 @@ public class OrderServiceImpl implements OrderService {
         throw new UnsupportedOperationException("TODO: implement getOrderByProcessInstanceKey");
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public Order getOrderEntityById(Long id) {
-        // TODO: orderRepo.findById(id) orElseThrow
-        // NotFoundException("order.not.found", id); reuse it as the private
-        // findOrderOrThrow used by the other methods.
-        throw new UnsupportedOperationException("TODO: implement getOrderEntityById");
-    }
+
 
     @Transactional
     @Override
@@ -211,4 +310,16 @@ public class OrderServiceImpl implements OrderService {
         );
     }
 
+    private List<String> getOrderStatusCodeOfUser(List<RoleDTO> roles){
+        return  roles.stream()
+                .filter(Objects::nonNull)
+                .map(RoleDTO::getOrderStatuses)
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .map(OrderStatusDTO::getCode)
+                .distinct()
+                .toList();
+
+    }
 }

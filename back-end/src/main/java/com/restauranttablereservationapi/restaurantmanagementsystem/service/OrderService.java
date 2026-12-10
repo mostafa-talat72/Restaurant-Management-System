@@ -2,6 +2,7 @@ package com.restauranttablereservationapi.restaurantmanagementsystem.service;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderRequestDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.TaskDecision;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Order;
 import org.springframework.data.domain.Page;
 
@@ -20,17 +21,13 @@ public interface OrderService {
 
     Page<OrderDTO> getMyOrders(Integer page, Integer size);
 
-    // Status filtering drives the per-role task lists (PENDING_KITCHEN_REVIEW,
-    // PENDING_PAYMENT, ...).
-    Page<OrderDTO> getOrdersByStatus(String code, Integer page, Integer size);
+    OrderDTO completeTask(Long orderId, TaskDecision taskDecision);
 
     OrderDTO getOrderById(Long id);
 
     // Used when a Camunda task carries the instance key but not the order id.
     OrderDTO getOrderByProcessInstanceKey(Long processInstanceKey);
 
-    // Entity lookup for the order-item module; DTOs are for HTTP responses only.
-    Order getOrderEntityById(Long id);
 
     // Owns totalQuantity/totalPrice, so line changes report the recomputed values
     // here instead of writing these columns from another module.
