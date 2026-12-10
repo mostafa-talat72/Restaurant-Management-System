@@ -9,6 +9,12 @@ import {FooterComponent} from './componants/footer/footer.component';
 import {LoginComponent} from './componants/login/login.component';
 import {PendingOrdersComponent} from './componants/pending-orders/pending-orders.component';
 import {OrderDetailsComponent} from './componants/order-details/order-details.component';
+import {ProductsComponent} from './componants/products/products.component';
+import {ProductFormComponent} from './componants/product-form/product-form.component';
+import {CategoriesComponent} from './componants/categories/categories.component';
+import {CategoryFormComponent} from './componants/category-form/category-form.component';
+import {UsersComponent} from './componants/users/users.component';
+import {UserFormComponent} from './componants/user-form/user-form.component';
 import {TranslateJsonLoader} from '../translate/translate-json-loader';
 import {APP_LANGS, applyLanguage, storedLang} from '../translate/language';
 import { AuthGuard } from 'src/gaurd/auth.guard';
@@ -32,6 +38,15 @@ export function languageInitFactory(translate: TranslateService): () => Promise<
 export const routes: Routes = [
   {path: 'pending-orders', component: PendingOrdersComponent, canActivate: [AuthGuard]},
   {path: 'order-details/:id', component: OrderDetailsComponent, canActivate: [AuthGuard]},
+  {path: 'products/new', component: ProductFormComponent, canActivate: [AuthGuard]},
+  {path: 'products/:id/edit', component: ProductFormComponent, canActivate: [AuthGuard]},
+  {path: 'products', component: ProductsComponent, canActivate: [AuthGuard]},
+  {path: 'categories/new', component: CategoryFormComponent, canActivate: [AuthGuard]},
+  {path: 'categories/:id/edit', component: CategoryFormComponent, canActivate: [AuthGuard]},
+  {path: 'categories', component: CategoriesComponent, canActivate: [AuthGuard]},
+  {path: 'users/new', component: UserFormComponent, canActivate: [AuthGuard]},
+  {path: 'users/:id/edit', component: UserFormComponent, canActivate: [AuthGuard]},
+  {path: 'users', component: UsersComponent, canActivate: [AuthGuard]},
   {path: 'login', component: LoginComponent, canActivate: [LoginGuard]},
   {path: '', redirectTo: '/pending-orders', pathMatch: 'full'},
   {path: '**', redirectTo: '/pending-orders', pathMatch: 'full'}
@@ -44,7 +59,13 @@ export const routes: Routes = [
     FooterComponent,
     LoginComponent,
     PendingOrdersComponent,
-    OrderDetailsComponent
+    OrderDetailsComponent,
+    ProductsComponent,
+    ProductFormComponent,
+    CategoriesComponent,
+    CategoryFormComponent,
+    UsersComponent,
+    UserFormComponent
   ],
   imports: [
     RouterModule.forRoot(routes),

@@ -91,16 +91,16 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public Page<OrderDTO> getPendingOrders(Integer page, Integer size) {
+    public Page<OrderDTO> getPendingOrders(String orderStatusCode,Integer page, Integer size) {
         Pageable pageable = repoHelper.checkPageValidation(page, size);
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         UserDTO userDTO = userService.getUserByUsername(username);
         List<String> roles = userDTO.getRoles().stream()
                 .map(RoleDTO::getCode).toList();
-        System.out.println("----------------------->" + roles);
 
-        List<String> orderStatusCodes = getOrderStatusCodeOfUser(userDTO.getRoles());
-        System.out.println("----------------------->" + orderStatusCodes);
+        List<String> orderStatusCodes =
+                orderStatusCode.isEmpty()?
+                        orderStatusService.getOrderStatusCodeOfUser():List.of(orderStatusCode);
 
         Page<Order> orders = orderRepo.findOrdersByCodes(orderStatusCodes, pageable);
 
@@ -124,8 +124,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @Override
     public OrderDTO completeTask(Long orderId, TaskDecision taskDecision) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        UserDTO userDTO = userService.getUserByUsername(username);
+
         Order order = findOrderOrThrow(orderId);
         if (Objects.isNull(order.getProcessInstanceKey())) {
             throw new BadRequestException(
@@ -134,7 +133,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         String currentStatus = order.getOrderStatus().getCode();
-        List<String> orderStatusCodes = getOrderStatusCodeOfUser(userDTO.getRoles());
+        List<String> orderStatusCodes = orderStatusService.getOrderStatusCodeOfUser();
         if (!orderStatusCodes.contains(currentStatus)) {
             throw new BadRequestException(
                     messageResolver.resolve("order.task.not.allowed", orderId, currentStatus)
@@ -308,18 +307,5 @@ public class OrderServiceImpl implements OrderService {
         return orderRepo.findById(id).orElseThrow(
                 () -> new NotFoundException(messageResolver.resolve("order.not.found", id))
         );
-    }
-
-    private List<String> getOrderStatusCodeOfUser(List<RoleDTO> roles){
-        return  roles.stream()
-                .filter(Objects::nonNull)
-                .map(RoleDTO::getOrderStatuses)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream)
-                .filter(Objects::nonNull)
-                .map(OrderStatusDTO::getCode)
-                .distinct()
-                .toList();
-
     }
 }

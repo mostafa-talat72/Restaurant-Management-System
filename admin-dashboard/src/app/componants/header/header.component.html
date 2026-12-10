@@ -40,6 +40,23 @@
           </a>
         </div>
 
+        <div class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa fa-cogs me-1"></i>{{ 'nav.management' | translate }}
+          </a>
+          <div class="dropdown-menu m-0">
+            <a class="dropdown-item" routerLink="/products" routerLinkActive="active">
+              <i class="fa fa-hamburger me-2"></i>{{ 'nav.products' | translate }}
+            </a>
+            <a class="dropdown-item" routerLink="/categories" routerLinkActive="active">
+              <i class="fa fa-layer-group me-2"></i>{{ 'nav.categories' | translate }}
+            </a>
+            <a class="dropdown-item" routerLink="/users" routerLinkActive="active">
+              <i class="fa fa-users me-2"></i>{{ 'nav.users' | translate }}
+            </a>
+          </div>
+        </div>
+
         <div *ngIf="!isUserLoggedIn()" class="nav-item">
           <a class="nav-link" routerLink="/login" routerLinkActive="active">
             <i class="fa fa-sign-in-alt me-1"></i>{{ 'nav.login' | translate }}

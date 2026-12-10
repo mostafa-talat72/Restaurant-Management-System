@@ -1,6 +1,7 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.service;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderStatusDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.RoleDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.OrderStatus;
 
 import java.util.List;
@@ -12,7 +13,9 @@ public interface OrderStatusService {
 
     List<OrderStatusDTO> getAllOrderStatuses();
 
-    OrderStatusDTO getOrderStatusByCode(String code);
+    List<String> getOrderStatusCodeOfUser();
+
+    List<OrderStatusDTO> getOrderStatusOfUser();
 
     OrderStatus getOrderStatusEntityByCode(String code);
 }

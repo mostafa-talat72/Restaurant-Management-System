@@ -1,0 +1,273 @@
+<!-- UI-only users list.
+     Every row, filter, and pagination value below is static demo data. -->
+
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3">{{ 'management.users.heroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/pending-orders">{{ 'nav.dashboard' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">
+          {{ 'management.users.heroTitle' | translate }}
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Users Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+
+    <div class="admin-page-head">
+      <div>
+        <span class="admin-eyebrow">{{ 'management.users.sectionTitle' | translate }}</span>
+        <h1 class="admin-page-title">{{ 'management.users.title' | translate }}</h1>
+        <p class="admin-page-subtitle">{{ 'management.users.subtitle' | translate }}</p>
+      </div>
+      <a routerLink="/users/new" class="btn btn-primary admin-primary-btn">
+        <i class="fa fa-plus me-2"></i>{{ 'management.users.add' | translate }}
+      </a>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="admin-stats">
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon admin-stat-icon--primary"><i class="fa fa-users"></i></span>
+        <div>
+          <span class="admin-stat-value">8</span>
+          <span class="admin-stat-label">{{ 'management.users.statTotal' | translate }}</span>
+        </div>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon admin-stat-icon--info"><i class="fa fa-user-shield"></i></span>
+        <div>
+          <span class="admin-stat-value">4</span>
+          <span class="admin-stat-label">{{ 'management.users.statStaff' | translate }}</span>
+        </div>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon admin-stat-icon--success"><i class="fa fa-user-friends"></i></span>
+        <div>
+          <span class="admin-stat-value">4</span>
+          <span class="admin-stat-label">{{ 'management.users.statCustomers' | translate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-header">
+        <h5 class="admin-panel-title">{{ 'management.users.tableTitle' | translate }}</h5>
+        <div class="admin-panel-toolbar">
+          <div class="admin-search">
+            <i class="fa fa-search"></i>
+            <input type="search" class="form-control"
+              [placeholder]="'management.users.searchPlaceholder' | translate">
+          </div>
+          <select class="form-select" [attr.aria-label]="'management.users.roleLabel' | translate">
+            <option selected>{{ 'management.users.rolePlaceholder' | translate }}</option>
+            <option>{{ 'management.users.roleAdmin' | translate }}</option>
+            <option>{{ 'management.users.roleCashier' | translate }}</option>
+            <option>{{ 'management.users.roleKitchen' | translate }}</option>
+            <option>{{ 'management.users.roleDelivery' | translate }}</option>
+            <option>{{ 'management.users.roleCustomer' | translate }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'management.users.user' | translate }}</th>
+              <th>{{ 'management.users.role' | translate }}</th>
+              <th>{{ 'management.users.phone' | translate }}</th>
+              <th>{{ 'management.users.address' | translate }}</th>
+              <th>{{ 'management.common.status' | translate }}</th>
+              <th class="text-end">{{ 'management.common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td>
+                <div class="admin-entity">
+                  <span class="admin-avatar">M</span>
+                  <div>
+                    <span class="admin-entity-name">mostafa.admin</span>
+                    <span class="admin-entity-sub">User #1</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="admin-badge admin-badge--danger">{{ 'management.users.roleAdmin' | translate }}</span></td>
+              <td class="text-nowrap">+20 100 123 4567</td>
+              <td>Cairo, Egypt</td>
+              <td>
+                <span class="admin-badge admin-badge--success">
+                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="admin-row-actions">
+                  <a routerLink="/users/1/edit" class="admin-icon-btn"
+                    [attr.aria-label]="'management.common.edit' | translate">
+                    <i class="fa fa-pen"></i>
+                  </a>
+                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
+                    [attr.aria-label]="'management.common.delete' | translate">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="admin-entity">
+                  <span class="admin-avatar">S</span>
+                  <div>
+                    <span class="admin-entity-name">sara.cashier</span>
+                    <span class="admin-entity-sub">User #2</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="admin-badge admin-badge--info">{{ 'management.users.roleCashier' | translate }}</span></td>
+              <td class="text-nowrap">+20 101 555 0198</td>
+              <td>Giza, Egypt</td>
+              <td>
+                <span class="admin-badge admin-badge--success">
+                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="admin-row-actions">
+                  <a routerLink="/users/2/edit" class="admin-icon-btn"
+                    [attr.aria-label]="'management.common.edit' | translate">
+                    <i class="fa fa-pen"></i>
+                  </a>
+                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
+                    [attr.aria-label]="'management.common.delete' | translate">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="admin-entity">
+                  <span class="admin-avatar">O</span>
+                  <div>
+                    <span class="admin-entity-name">omar.kitchen</span>
+                    <span class="admin-entity-sub">User #3</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="admin-badge admin-badge--warning">{{ 'management.users.roleKitchen' | translate }}</span></td>
+              <td class="text-nowrap">+20 102 444 7788</td>
+              <td>Cairo, Egypt</td>
+              <td>
+                <span class="admin-badge admin-badge--success">
+                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="admin-row-actions">
+                  <a routerLink="/users/3/edit" class="admin-icon-btn"
+                    [attr.aria-label]="'management.common.edit' | translate">
+                    <i class="fa fa-pen"></i>
+                  </a>
+                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
+                    [attr.aria-label]="'management.common.delete' | translate">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="admin-entity">
+                  <span class="admin-avatar">N</span>
+                  <div>
+                    <span class="admin-entity-name">nour.delivery</span>
+                    <span class="admin-entity-sub">User #4</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="admin-badge admin-badge--success">{{ 'management.users.roleDelivery' | translate }}</span></td>
+              <td class="text-nowrap">+20 106 333 2211</td>
+              <td>Alexandria, Egypt</td>
+              <td>
+                <span class="admin-badge admin-badge--success">
+                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="admin-row-actions">
+                  <a routerLink="/users/4/edit" class="admin-icon-btn"
+                    [attr.aria-label]="'management.common.edit' | translate">
+                    <i class="fa fa-pen"></i>
+                  </a>
+                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
+                    [attr.aria-label]="'management.common.delete' | translate">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="admin-entity">
+                  <span class="admin-avatar">G</span>
+                  <div>
+                    <span class="admin-entity-name">guest.customer</span>
+                    <span class="admin-entity-sub">User #5</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="admin-badge admin-badge--muted">{{ 'management.users.roleCustomer' | translate }}</span></td>
+              <td class="text-nowrap">+20 109 888 4455</td>
+              <td>Mansoura, Egypt</td>
+              <td>
+                <span class="admin-badge admin-badge--warning">
+                  <i class="fa fa-circle"></i>{{ 'management.common.inactive' | translate }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="admin-row-actions">
+                  <a routerLink="/users/5/edit" class="admin-icon-btn"
+                    [attr.aria-label]="'management.common.edit' | translate">
+                    <i class="fa fa-pen"></i>
+                  </a>
+                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
+                    [attr.aria-label]="'management.common.delete' | translate">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <div class="admin-panel-footer">
+        <span>{{ 'management.common.showing' | translate: {from: 1, to: 5, total: 8} }}</span>
+        <nav class="menu-pagination" [attr.aria-label]="'pagination.label' | translate">
+          <ul class="pagination mb-0">
+            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+            <li class="page-item active"><span class="page-link">1</span></li>
+            <li class="page-item"><span class="page-link">2</span></li>
+            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- Users End -->

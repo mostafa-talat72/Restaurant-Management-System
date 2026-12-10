@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { getOrderActions, trackByActionLabel } from 'src/config/order-actions.config';
 import { Order } from 'src/model/order';
+import { OrderAction } from 'src/model/order-action';
 import { TaskDecision } from 'src/model/task-decision';
 import { OrderService } from 'src/service/order.service';
 import { StyleService } from 'src/service/style.service';
@@ -14,6 +16,9 @@ export class OrderDetailsComponent implements OnInit{
 
   order: Order | null = null;
   messageError: string | null = null;
+  isSubmitting = false;
+  readonly trackByAction = trackByActionLabel;
+
   ngOnInit(): void {
     let isIdExist = this.activatedRoute.snapshot.paramMap.has('id');
     if(isIdExist){
@@ -43,18 +48,30 @@ export class OrderDetailsComponent implements OnInit{
     return this.styleService.getStatusStyle(statusCode);
   }
 
+  getActions(statusCode: string): OrderAction[] {
+    return getOrderActions(statusCode);
+  }
 
-  completeTask(orderId: number, decision: boolean){
-    const taskDecision = new TaskDecision(decision);
+
+  completeTask(orderId: number, decision?: boolean): void {
+    if (this.isSubmitting) {
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.messageError = null;
+
+    const taskDecision = decision === undefined ? undefined : new TaskDecision(decision);
 
     this.orderService.completeTask(orderId, taskDecision).subscribe(
       successResponse => {
+        this.isSubmitting = false;
         this.order = successResponse;
       },
       errorResponse => {
-        this.messageError = errorResponse?.error?.message || 'Unable to load order details.';
+        this.isSubmitting = false;
+        this.messageError = errorResponse?.error?.message || 'Unable to complete the task.';
       }
     );
-
   }
 }

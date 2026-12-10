@@ -1,0 +1,114 @@
+<!-- UI-only user form.
+     The same component is routed for /users/new and /users/:id/edit.
+     Inputs are intentionally unbound; wire the Reactive Forms or ngModel setup in the TS file. -->
+
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3">{{ 'management.users.formHeroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/pending-orders">{{ 'nav.dashboard' | translate }}</a></li>
+        <li class="breadcrumb-item"><a routerLink="/users">{{ 'management.users.heroTitle' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">
+          {{ 'management.users.formBreadcrumb' | translate }}
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- User Form Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+
+    <div class="admin-page-head">
+      <div>
+        <span class="admin-eyebrow">{{ 'management.users.sectionTitle' | translate }}</span>
+        <h1 class="admin-page-title">{{ 'management.users.formTitle' | translate }}</h1>
+        <p class="admin-page-subtitle">{{ 'management.users.formSubtitle' | translate }}</p>
+      </div>
+      <a routerLink="/users" class="btn btn-outline-secondary admin-primary-btn">
+        <i class="fa fa-arrow-left me-2"></i>{{ 'management.users.backToList' | translate }}
+      </a>
+    </div>
+
+    <div class="admin-form-card">
+      <form novalidate>
+        <div class="admin-form-body">
+
+          <h6 class="admin-form-section-title">{{ 'management.users.accountTitle' | translate }}</h6>
+          <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+              <label class="form-label" for="userUsername">{{ 'management.users.username' | translate }}</label>
+              <input id="userUsername" type="text" class="form-control" autocomplete="username"
+                [placeholder]="'management.users.usernamePlaceholder' | translate">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="userRole">{{ 'management.users.roleLabel' | translate }}</label>
+              <select id="userRole" class="form-select">
+                <option selected disabled>{{ 'management.users.rolePlaceholder' | translate }}</option>
+                <option>{{ 'management.users.roleAdmin' | translate }}</option>
+                <option>{{ 'management.users.roleCashier' | translate }}</option>
+                <option>{{ 'management.users.roleKitchen' | translate }}</option>
+                <option>{{ 'management.users.roleDelivery' | translate }}</option>
+                <option>{{ 'management.users.roleCustomer' | translate }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="userPassword">{{ 'management.users.password' | translate }}</label>
+              <input id="userPassword" type="password" class="form-control" autocomplete="new-password"
+                [placeholder]="'management.users.passwordPlaceholder' | translate">
+              <div class="admin-form-hint mt-1">{{ 'management.users.passwordHint' | translate }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="userConfirmPassword">
+                {{ 'management.users.confirmPassword' | translate }}
+              </label>
+              <input id="userConfirmPassword" type="password" class="form-control" autocomplete="new-password"
+                [placeholder]="'management.users.confirmPasswordPlaceholder' | translate">
+            </div>
+
+          </div>
+
+          <h6 class="admin-form-section-title">{{ 'management.users.profileTitle' | translate }}</h6>
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label" for="userPhone">{{ 'management.users.phoneLabel' | translate }}</label>
+              <input id="userPhone" type="tel" class="form-control"
+                [placeholder]="'management.users.phonePlaceholder' | translate">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="userAge">{{ 'management.users.ageLabel' | translate }}</label>
+              <input id="userAge" type="number" min="1" class="form-control"
+                [placeholder]="'management.users.agePlaceholder' | translate">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="userAddress">{{ 'management.users.addressLabel' | translate }}</label>
+              <input id="userAddress" type="text" class="form-control"
+                [placeholder]="'management.users.addressPlaceholder' | translate">
+            </div>
+
+          </div>
+        </div>
+
+        <div class="admin-form-actions">
+          <a routerLink="/users" class="btn btn-outline-secondary">{{ 'management.users.cancel' | translate }}</a>
+          <button type="button" class="btn btn-primary admin-primary-btn">
+            <i class="fa fa-save me-2"></i>{{ 'management.users.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+<!-- User Form End -->

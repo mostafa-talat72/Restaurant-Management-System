@@ -1,5 +1,6 @@
-<!-- Static design preview only.
-     The component has no data or logic yet; replace these sample rows when wiring the API. -->
+<!-- Pending orders list.
+     Rows, status badges, task actions, and pagination are API-driven.
+     Stats, filter chips, and search are still static placeholders. -->
 
 <!-- Page Header Start -->
 <div class="container-xxl py-5 bg-dark hero-header mb-5">
@@ -24,59 +25,24 @@
         translate }}</h5>
       <h1 class="mb-5">{{ 'pendingOrders.title' | translate }}</h1>
     </div>
-
-    <!-- Quick stats (static values) -->
-    <div class="pending-stats wow fadeInUp" data-wow-delay="0.1s">
-      <div class="pending-stat">
-        <span class="pending-stat-icon pending-stat-icon--pending"><i class="fa fa-clipboard-list"></i></span>
-        <div>
-          <span class="pending-stat-value">12</span>
-          <span class="pending-stat-label">{{ 'pendingOrders.awaitingReview' | translate }}</span>
-        </div>
-      </div>
-
-      <div class="pending-stat">
-        <span class="pending-stat-icon pending-stat-icon--pending"><i class="fa fa-money-bill-wave"></i></span>
-        <div>
-          <span class="pending-stat-value">5</span>
-          <span class="pending-stat-label">{{ 'pendingOrders.awaitingPayment' | translate }}</span>
-        </div>
-      </div>
-
-      <div class="pending-stat">
-        <span class="pending-stat-icon pending-stat-icon--progress"><i class="fa fa-fire"></i></span>
-        <div>
-          <span class="pending-stat-value">3</span>
-          <span class="pending-stat-label">{{ 'pendingOrders.preparing' | translate }}</span>
-        </div>
-      </div>
-
-      <div class="pending-stat">
-        <span class="pending-stat-icon pending-stat-icon--progress"><i class="fa fa-truck"></i></span>
-        <div>
-          <span class="pending-stat-value">2</span>
-          <span class="pending-stat-label">{{ 'pendingOrders.outForDelivery' | translate }}</span>
-        </div>
-      </div>
-    </div>
-
     <!-- Toolbar: status filter + search (static) -->
     <div class="pending-toolbar wow fadeInUp" data-wow-delay="0.1s">
       <div class="filter-chips">
-        <button type="button" class="filter-chip active">{{ 'pendingOrders.all' | translate }}</button>
-        <button type="button" class="filter-chip">{{ 'pendingOrders.pendingReview' | translate }}</button>
-        <button type="button" class="filter-chip">{{ 'pendingOrders.pendingPayment' | translate }}</button>
-        <button type="button" class="filter-chip">{{ 'pendingOrders.preparing' | translate }}</button>
-        <button type="button" class="filter-chip">{{ 'pendingOrders.outForDelivery' | translate }}</button>
-      </div>
-
-      <div class="pending-search">
-        <i class="fa fa-search"></i>
-        <input type="text" class="form-control" [placeholder]="'pendingOrders.searchPlaceholder' | translate">
+        <button type="button" class="filter-chip {{ activeStatusFilter === '' ? 'active' : '' }}"
+          (click)="activeStatusFilter = ''; loadPendingOrders()">{{ 'pendingOrders.all' | translate }}</button>
+        <button *ngFor="let status of orderStatus" type="button"
+          class="filter-chip {{ activeStatusFilter === status.code ? 'active' : '' }}"
+          (click)="activeStatusFilter = status.code; loadPendingOrders()">{{ status.name | translate }}</button>
       </div>
     </div>
 
     <!-- Orders card -->
+    <div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center wow fadeInUp" role="alert"
+      data-wow-delay="0.1s">
+      <i class="fa fa-exclamation-circle me-2"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+
     <div class="pending-card wow fadeInUp" data-wow-delay="0.1s">
       <div class="table-responsive">
         <table class="table pending-table align-middle mb-0">
@@ -112,11 +78,12 @@
                     [routerLink]="['/order-details', order.id]">
                     <i class="fa fa-eye me-1"></i>{{ 'pendingOrders.view' | translate }}
                   </button>
-                  <button type="button" class="btn btn-sm btn-success">
-                    <i class="fa fa-check me-1"></i>{{ 'pendingOrders.accept' | translate }}
-                  </button>
-                  <button type="button" class="btn btn-sm btn-outline-danger">
-                    <i class="fa fa-times me-1"></i>{{ 'pendingOrders.reject' | translate }}
+
+                  <button *ngFor="let action of getActions(order.orderStatus.code); trackBy: trackByAction"
+                    type="button" class="btn btn-sm" [ngClass]="action.cssClass" [disabled]="submittingOrderId !== null"
+                    [attr.aria-busy]="submittingOrderId === order.id" (click)="completeTask(order.id, action.decision)">
+                    <i class="fa me-1" [ngClass]="action.icon"></i>
+                    {{ action.labelKey | translate }}
                   </button>
                 </div>
               </td>
@@ -125,7 +92,7 @@
         </table>
       </div>
 
-      <!-- Card footer: page size + pagination (static markup) -->
+      <!-- Card footer: page size + pagination -->
       <div class="pending-footer">
         <div class="page-size">
           <label for="pageSize" class="form-label mb-0">{{ 'products.pageSize' | translate }}</label>

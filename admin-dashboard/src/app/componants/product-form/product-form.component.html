@@ -1,0 +1,114 @@
+<!-- UI-only product form.
+     The same component is routed for /products/new and /products/:id/edit.
+     Inputs are intentionally unbound; wire the Reactive Forms or ngModel setup in the TS file. -->
+
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3">{{ 'management.products.formHeroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/pending-orders">{{ 'nav.dashboard' | translate }}</a></li>
+        <li class="breadcrumb-item"><a routerLink="/products">{{ 'management.products.heroTitle' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">
+          {{ 'management.products.formBreadcrumb' | translate }}
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Product Form Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+
+    <div class="admin-page-head">
+      <div>
+        <span class="admin-eyebrow">{{ 'management.products.sectionTitle' | translate }}</span>
+        <h1 class="admin-page-title">{{ 'management.products.formTitle' | translate }}</h1>
+        <p class="admin-page-subtitle">{{ 'management.products.formSubtitle' | translate }}</p>
+      </div>
+      <a routerLink="/products" class="btn btn-outline-secondary admin-primary-btn">
+        <i class="fa fa-arrow-left me-2"></i>{{ 'management.products.backToList' | translate }}
+      </a>
+    </div>
+
+    <div class="admin-form-card">
+      <form novalidate>
+        <div class="admin-form-body">
+          <div class="row g-4">
+
+            <div class="col-lg-8">
+              <div class="row g-3">
+
+                <div class="col-md-7">
+                  <label class="form-label" for="productName">{{ 'management.products.name' | translate }}</label>
+                  <input id="productName" type="text" class="form-control"
+                    [placeholder]="'management.products.namePlaceholder' | translate">
+                </div>
+
+                <div class="col-md-5">
+                  <label class="form-label" for="productCategory">
+                    {{ 'management.products.categoryLabel' | translate }}
+                  </label>
+                  <select id="productCategory" class="form-select">
+                    <option selected disabled>{{ 'management.products.categoryPlaceholder' | translate }}</option>
+                    <option>Burgers</option>
+                    <option>Pizza</option>
+                    <option>Main Course</option>
+                    <option>Salads</option>
+                    <option>Desserts</option>
+                  </select>
+                </div>
+
+                <div class="col-md-5">
+                  <label class="form-label" for="productPrice">{{ 'management.products.priceLabel' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input id="productPrice" type="number" min="0" step="0.01" class="form-control"
+                      [placeholder]="'management.products.pricePlaceholder' | translate">
+                  </div>
+                </div>
+
+                <div class="col-md-7">
+                  <label class="form-label" for="productImage">{{ 'management.products.imageLabel' | translate }}</label>
+                  <input id="productImage" type="text" class="form-control"
+                    [placeholder]="'management.products.imagePlaceholder' | translate">
+                  <div class="admin-form-hint mt-1">{{ 'management.products.imageHint' | translate }}</div>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label" for="productDescription">
+                    {{ 'management.products.descriptionLabel' | translate }}
+                  </label>
+                  <textarea id="productDescription" rows="4" class="form-control"
+                    [placeholder]="'management.products.descriptionPlaceholder' | translate"></textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <span class="form-label d-block">{{ 'management.products.previewTitle' | translate }}</span>
+              <div class="admin-preview">
+                <i class="fa fa-image"></i>
+                <span>{{ 'management.products.previewText' | translate }}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="admin-form-actions">
+          <a routerLink="/products" class="btn btn-outline-secondary">{{ 'management.products.cancel' | translate }}</a>
+          <button type="button" class="btn btn-primary admin-primary-btn">
+            <i class="fa fa-save me-2"></i>{{ 'management.products.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+<!-- Product Form End -->

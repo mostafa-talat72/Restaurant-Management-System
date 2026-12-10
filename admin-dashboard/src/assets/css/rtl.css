@@ -203,3 +203,18 @@ html[dir="rtl"] .auth-input-group .form-control {
     margin-left: 10px;
 }
 
+/*** Admin management pages (styles.css uses physical positions) ***/
+[dir="rtl"] .admin-search i {
+    right: .95rem;
+    left: auto;
+}
+
+[dir="rtl"] .admin-search .form-control {
+    padding-right: 2.5rem;
+    padding-left: .85rem;
+}
+
+[dir="rtl"] .admin-form-card .input-group-text {
+    border-radius: 0 10px 10px 0;
+}
+

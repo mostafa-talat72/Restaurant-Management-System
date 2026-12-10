@@ -134,22 +134,34 @@
           </div>
         </div>
 
-        <!-- Note and actions -->
+        <!-- Actions -->
         <div class="details-card">
 
           <div class="details-card-body">
             <span class="actions-label">{{ 'orderDetails.actionsTitle' | translate }}</span>
-            <div class="action-stack">
-              <button type="button" class="btn btn-success" (click)="completeTask(order?.id, true)">
-                <i class="fa fa-check"></i>{{ 'pendingOrders.accept' | translate }}
-              </button>
-              <button type="button" class="btn btn-outline-danger" (click)="completeTask(order?.id, false)">
-                <i class="fa fa-times"></i>{{ 'pendingOrders.reject' | translate }}
-              </button>
-              <a href="tel:+201001234567" class="btn btn-outline-secondary">
-                <i class="fa fa-phone-alt"></i>{{ 'orderDetails.contactCustomer' | translate }}
-              </a>
+
+            <div *ngIf="messageError" class="alert alert-danger d-flex align-items-center mb-3" role="alert">
+              <i class="fa fa-exclamation-circle me-2"></i>
+              <span>{{ messageError }}</span>
             </div>
+
+            <ng-container *ngIf="order as currentOrder">
+              <ng-container *ngIf="getActions(currentOrder.orderStatus.code) as actions">
+                <div class="action-stack">
+                  <button *ngFor="let action of actions; trackBy: trackByAction"
+                    type="button" class="btn" [ngClass]="action.cssClass"
+                    [disabled]="isSubmitting" [attr.aria-busy]="isSubmitting"
+                    (click)="completeTask(currentOrder.id, action.decision)">
+                    <i class="fa me-1" [ngClass]="action.icon"></i>
+                    {{ action.labelKey | translate }}
+                  </button>
+
+                  <p *ngIf="!actions.length" class="text-muted mb-0">
+                    {{ 'orderDetails.noActions' | translate }}
+                  </p>
+                </div>
+              </ng-container>
+            </ng-container>
           </div>
         </div>
       </div>

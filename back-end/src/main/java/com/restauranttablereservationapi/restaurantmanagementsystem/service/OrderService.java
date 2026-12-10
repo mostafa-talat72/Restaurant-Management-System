@@ -17,7 +17,7 @@ public interface OrderService {
     // orderRequestProcessId and stores the returned processInstanceKey.
     OrderDTO createOrder(OrderRequestDTO requestDTO);
 
-    Page<OrderDTO> getPendingOrders(Integer page, Integer size);
+    Page<OrderDTO> getPendingOrders(String orderStatusCode,Integer page, Integer size);
 
     Page<OrderDTO> getMyOrders(Integer page, Integer size);
 

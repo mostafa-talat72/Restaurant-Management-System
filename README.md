@@ -4,7 +4,7 @@ A full-stack restaurant management system built as a final project. It covers th
 
 **Repository:** [mostafa-talat72/Restaurant-Management-System](https://github.com/mostafa-talat72/Restaurant-Management-System)
 
-> **Current stage:** Advanced MVP. The customer app works end-to-end, the admin dashboard has a working staff login, protected routes, an API-driven pending-orders list, an order-details page with wired task actions, and the backend can complete the Camunda user tasks. The remaining workflow work is mostly admin UX and edge-case hardening.
+> **Current stage:** Advanced MVP. The customer app works end-to-end, the admin dashboard has a working staff login, protected routes, an API-driven pending-orders list, status-aware task actions on the pending-orders and order-details pages, and static management mockups for products, categories, and users. The backend can complete the Camunda user tasks, while the management mockups still need API wiring and form logic.
 
 ---
 
@@ -48,16 +48,25 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 - Added `POST /orders/complete-task/{orderId}`. It completes the open Camunda user task for the order's current status, passes the approval variable when the step needs one, and mirrors the next status into `ORDERS.order_status_id`.
 - The task-completion flow handles `PENDING_KITCHEN_REVIEW`, `PENDING_PAYMENT`, `PREPARING`, and `OUT_FOR_DELIVERY`, including the kitchen and payment rejection paths.
-- Wired the order-details Accept/Reject buttons to the new endpoint through `OrderService.completeTask`, and added a `TaskDecision` model plus a matching service method in the admin dashboard.
+- Added a shared `OrderAction` config in the admin dashboard so the pending-orders table and order-details page render the same status-aware task actions: Accept/Reject for kitchen review, Mark paid/Reject for payment, Mark ready for preparation, and Mark delivered for delivery. A decision is sent only for steps that have a reject branch.
 - Fixed the order workflow switch to use the `OrderStatusCode` enum. Case labels cannot call `Enum.name()` because they must be compile-time constants.
 - Added English and Arabic messages for missing processes, invalid task decisions, role/status mismatches, and unavailable tasks.
-- The same Accept/Reject buttons are reused for every order status. Dedicated preparation/delivery actions, loading/disabled states, and action-specific error messages are still needed.
-- The admin pending-orders table now renders live data from `GET /orders/pending-orders`, including status badges, a page-size selector, and server-side pagination. The View action opens a dedicated order-details page.
+- Task buttons disable while their request is in flight, per-row submission state prevents duplicate requests in the pending-orders table, and action errors render inline on both staff pages. Success toasts and list loading/empty states are still pending.
+- The admin pending-orders table now renders live data from `GET /orders/pending-orders`, including status badges, per-status task actions, a page-size selector, and server-side pagination. The View action opens a dedicated order-details page.
 - Added a guarded `/order-details/:id` page. The order header and line items come from the new `GET /orders/order-details/{id}` endpoint; customer, payment, timeline, metadata, and totals remain static.
 - Hardened the order-details template against missing data, fixed product image paths to resolve from the app's `assets` folder, and made admin API error handlers null-safe.
 - Implemented `getOrderById` and restricted the staff order-details endpoint to `ADMIN`, `CASHIER`, `KITCHEN`, and `DELIVERY`.
 - Added springdoc-openapi `3.1.1` with Swagger UI at `/swagger-ui/index.html` and OpenAPI JSON at `/v3/api-docs`. Both are public in the security configuration for local development.
 - The admin production build passes; the backend compiles and starts successfully.
+
+### Admin Management Mockups Completed (2026-12-10)
+
+- Created UI-only list + form components for products, categories, and users, with static demo rows/cards and empty TS classes. The components follow the shared admin visual pattern: hero header/breadcrumb, section heading, toolbar with search/add button, table/cards, pagination, and action buttons.
+- All six management routes added with `AuthGuard` protection: `/products`, `/products/new`, `/products/:id/edit`, `/categories`, `/categories/new`, `/categories/:id/edit`, `/users`, `/users/new`, `/users/:id/edit`.
+- Management dropdown added to the admin header linking to products, categories, and users pages.
+- English and Arabic translation keys added for all new pages, form labels, actions, and empty states.
+- Shared admin CRUD styling added to `styles.css` and `rtl.css` (responsive, RTL-aware).
+- Build passes cleanly; all changes remain uncommitted.
 
 ### Working
 
@@ -72,9 +81,10 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Route protection for the admin dashboard.
 - JWT interceptor and API-driven pending-orders table with status badges, page-size selection, and server-side pagination in the admin dashboard.
 - Guarded admin order-details page with an API-driven order header and item lines.
+- Guarded admin management mockups for products, categories, and users, reachable from the header Management dropdown, with English/Arabic labels and RTL support.
 - Staff endpoint for full order details.
 - Staff task-completion endpoint that completes the current Camunda user task and mirrors the next status into the database.
-- Admin order-details Accept/Reject actions call the task-completion endpoint and replace the displayed order with the updated response.
+- Admin pending-orders and order-details task actions are status-aware, call the task-completion endpoint, and refresh their order data from the response or a list reload.
 - Swagger UI and OpenAPI documentation.
 - English/Arabic translations with RTL support in both front-end apps.
 - BPMN order process with an automatic validation worker.
@@ -84,10 +94,10 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 | Area | Current State |
 |---|---|
-| Admin Pending Orders | Table, status badges, page size, and pagination use live API data; stats, filter chips, search, and Accept/Reject actions are still static |
-| Admin Order Details | Header and item lines use the API; customer, payment, timeline, metadata, and totals are static; Accept/Reject call the task endpoint, but loading/error states and per-status action labels are missing |
-| Admin API Integration | Staff login, JWT interceptor, pending-orders, order-details, and task-completion requests are implemented; shared loading and error UI is pending |
-| Order Workflow | Process starts, auto-validation works, and the backend task-completion API handles kitchen review, payment, preparation, and delivery; order-details Accept/Reject buttons call it, but preparation/delivery need dedicated actions |
+| Admin Pending Orders | Table, status badges, per-status task actions, page size, and pagination use live API data; stats, filter chips, and search are still static. Task buttons disable while submitting and action errors render inline. |
+| Admin Order Details | Header, item lines, and per-status task actions use the API; buttons disable while submitting and errors render inline. Customer, payment, timeline, metadata, and totals are still static. |
+| Admin Products / Categories / Users | List and add/edit pages exist with static demo rows and translated labels, and are protected by `AuthGuard`. Search, filters, pagination, delete buttons, form validation, and submits are UI only; the TypeScript classes are empty placeholders. |
+| Order Workflow | Process starts, auto-validation works, and the backend task-completion API handles kitchen review, payment, preparation, and delivery; both staff order views expose the matching per-status actions, while success feedback and edge-case hardening are pending. |
 | Order Service | `getOrderById` and task completion are implemented; get-by-process-key, update totals, cancel, and delete remain `TODO` |
 | Contact Page | UI only; the form does not submit to the backend |
 | Demo Data | No complete seed for products, categories, chefs, or staff users |
@@ -191,31 +201,38 @@ flowchart LR
 - Uses `POST /auth/login-staff`.
 - The backend rejects accounts with the `CUSTOMER` role.
 - Stores the JWT and staff data in `sessionStorage`.
-- Protects `/pending-orders` and `/order-details/:id` with `AuthGuard`.
+- Protects `/pending-orders`, `/order-details/:id`, and the product, category, and user management routes with `AuthGuard`.
 - Prevents logged-in staff from visiting the login page using `LoginGuard`.
 - `AuthInterceptor` attaches the JWT and `Accept-Language` to admin API requests.
 - `OrderService` calls `GET /orders/pending-orders`, `GET /orders/order-details/{id}`, and `POST /orders/complete-task/{orderId}`.
+- Header Management dropdown links to the products, categories, and users pages.
 - Pending Orders page:
   - Live table with order reference, customer, date, quantity, total, and status.
   - Color-coded status badges from `StyleService`.
   - Page-size selector and server-side pagination backed by the API.
   - The View action navigates to `/order-details/:id`.
-  - Stats, filter chips, search, and Accept/Reject buttons are still static.
+  - Each row renders only the task actions allowed for its status; task buttons disable while a task request is in flight.
+  - Stats, filter chips, and search are still static.
 - Order Details page:
   - Guarded route at `/order-details/:id`.
   - Order reference, status, creation date, item count, and item lines come from the API.
   - Customer, delivery, payment, timeline, order metadata, notes, and totals are still static placeholders.
-  - Accept/Reject call `POST /orders/complete-task/{orderId}` and replace the order with the updated response. The same two buttons are reused for every status, and there is no loading/disabled state. Contact uses a static `tel:` link.
+  - Task actions are generated from a shared status-to-actions config: Accept/Reject for kitchen review, Mark paid/Reject for payment, Mark ready for preparation, and Mark delivered for delivery. Successful actions replace the order with the API response, buttons disable while a request is in flight, errors render inline, and statuses without a task show a no-actions message.
+- Management pages (UI only for now):
+  - Products: `/products` list with a static product table, quick stats, search/category filters, pagination, and edit/delete actions; `/products/new` and `/products/:id/edit` share an add/edit form with name, category, price, image, and description fields plus an image preview.
+  - Categories: `/categories` list with a static category table, badge icons, product counts, pagination, and edit/delete actions; `/categories/new` and `/categories/:id/edit` share a form with name, badge label, logo icon, and icon preview.
+  - Users: `/users` list with static staff/customer rows, role badges, contact details, search/role filters, pagination, and edit/delete actions; `/users/new` and `/users/:id/edit` share a form split into account credentials and profile details.
+  - All six pages are guarded, translated in English and Arabic, and use shared styles in `styles.css` and `rtl.css`. The filters, pagination, delete buttons, and form submits are placeholders; the components' TypeScript classes are intentionally empty for the CRUD logic to be implemented next.
 - English/Arabic translations and RTL support.
 - Logout clears `sessionStorage` and redirects to `/login`.
 
 #### Still Needed in the Admin Dashboard
 
-- Add loading, error, and empty states, and render the stored `errorMessage` / `messageError`.
-- Bind the stats, filter chips, search, and pending-orders action buttons to real data.
+- Wire the product, category, and user pages to the backend CRUD endpoints: load lists, add search/filter/pagination logic, load a record for edit, validate and submit the forms, and add delete confirmation.
+- Add loading and empty states; action errors now render inline, but initial page loading and empty feedback are still missing.
+- Bind the stats, filter chips, and search to real data.
 - Replace the remaining order-details placeholders with API data and calculated totals.
-- Add per-status task actions: Mark paid, Mark ready, and Mark delivered, while keeping Accept/Reject only for steps that have a rejection branch.
-- Disable action buttons while a request is in flight and show action-specific errors.
+- Add success feedback after task completion and cover the status-to-actions mapping with unit tests.
 
 ### Back-End
 
@@ -281,7 +298,7 @@ orderRequestProcessId
 7. The process stops and waits at the Kitchen Review task.
 8. Staff can complete Kitchen Review, Payment, Order Execution, and Delivery through `POST /orders/complete-task/{orderId}`.
 9. Each completion updates the matching order status, including the kitchen and payment rejection paths.
-10. The order-details page has Accept/Reject buttons wired to the endpoint; status-specific labels and loading states are still pending.
+10. The pending-orders and order-details pages render per-status task actions; preparation and delivery complete without a decision.
 
 ### Current Workflow State
 
@@ -332,20 +349,20 @@ flowchart TD
 | Start Camunda process | ✅ Done | Process instance key stored on the order |
 | Automatic validation | ✅ Done | Worker currently always returns `APPROVE` |
 | Set `PENDING_KITCHEN_REVIEW` | ✅ Done | Updated by `OrderValidationWorker` |
-| Kitchen review | 🟡 API + UI wired | `POST /orders/complete-task/{orderId}` completes the task; Accept/Reject buttons call it, but labels/loading are generic |
-| Payment | 🟡 API + UI wired | Same endpoint and buttons; Accept moves to `PREPARING`, Reject writes `REJECTED_PAYMENT` |
-| Preparing | 🟡 API done | Same endpoint; completion moves the order to `OUT_FOR_DELIVERY`. The generic Accept button works, but a dedicated Mark ready action is pending |
-| Out for delivery | 🟡 API done | Same endpoint; completion moves the order to `COMPLETED`. The generic Accept button works, but a dedicated Mark delivered action is pending |
-| Completed | 🟡 API done | Status is written by the delivery completion path; admin feedback/loading state is pending |
-| Rejection paths | 🟡 API done | Kitchen and payment decisions write `REJECTED_KITCHEN` / `REJECTED_PAYMENT`; preparation and delivery have no reject branch |
+| Kitchen review | ✅ Done | `POST /orders/complete-task/{orderId}` completes the task; Accept and Reject render only for `PENDING_KITCHEN_REVIEW`, and buttons disable while submitting |
+| Payment | ✅ Done | Mark paid and Reject render only for `PENDING_PAYMENT`; approval moves to `PREPARING`, rejection writes `REJECTED_PAYMENT` |
+| Preparing | ✅ Done | Mark ready completes the task and moves the order to `OUT_FOR_DELIVERY` |
+| Out for delivery | ✅ Done | Mark delivered completes the task and moves the order to `COMPLETED` |
+| Completed | ✅ Done | Status is written by the delivery completion path; both staff pages show no task actions for it |
+| Rejection paths | ✅ Done | Kitchen and payment decisions write `REJECTED_KITCHEN` / `REJECTED_PAYMENT`; preparation and delivery have no reject branch |
 | Cancellation | ❌ Pending | `cancelOrder` is still a `TODO` |
 
-> **Important:** The BPMN defines a `Submit Order` user task, but order creation currently starts the process just before automatic validation, so that task is skipped. Task completion is available through the backend API and the order-details Accept/Reject buttons, but per-status actions and loading states are still missing.
+> **Important:** The BPMN defines a `Submit Order` user task, but order creation currently starts the process just before automatic validation, so that task is skipped. Task completion is available through the backend API and status-aware actions on both staff pages; remaining work is success feedback and edge-case hardening.
 
 ### What Remains for the Workflow
 
-- Add dedicated per-status actions: Mark paid, Mark ready, and Mark delivered, keeping Accept/Reject only for steps with a rejection branch.
-- Disable task action buttons while a request is in flight and show action-specific success/error feedback.
+- Add success feedback/toasts after task completion.
+- Add loading and empty states to the staff order pages.
 - Add an endpoint to change order status directly.
 - Add an endpoint to cancel an order and cancel its Camunda process.
 - Replace the hard-coded automatic approval with real validation.
@@ -398,7 +415,7 @@ Restaurant Management System/
 │
 ├── admin-dashboard/             # Staff dashboard
 │   └── src/
-│       ├── app/componants/      # Header / Footer / Login / Pending Orders / Order Details
+│       ├── app/componants/      # Header / Footer / Login / Pending Orders / Order Details / Products / Categories / Users + forms
 │       ├── gaurd/               # Route guards
 │       ├── interceptor/         # JWT + Accept-Language
 │       ├── model/               # Order / Order Item / Order Status / Product / Category / Page models
@@ -639,11 +656,10 @@ http://localhost:6060/login
 
 ## Known Limitations
 
-- The admin pending-orders stats, filter chips, search, and Accept/Reject actions are still static; the table, page-size selector, and pagination use live data.
-- The order-details page only binds the order header and item lines. Customer, delivery, payment, timeline, metadata, notes, and totals are still placeholders.
-- Admin API errors are stored in `errorMessage` / `messageError` but are not rendered, and there are no loading or empty states.
-- The order-details Accept/Reject buttons call the task endpoint, but the same two buttons are shown for every status. For `PREPARING` and `OUT_FOR_DELIVERY`, both buttons complete the task because those BPMN steps have no reject branch; dedicated Mark ready / Mark delivered actions are needed. The buttons also have no loading or disabled state.
-- There is no action-specific success feedback, and the error handler reuses the order-details load message. The UI does not disable the buttons while a request is in flight, so repeated clicks can send duplicate requests.
+- The admin pending-orders stats, filter chips, and search are still static; the table, per-status task actions, page-size selector, and pagination use live data.
+- The order-details page only binds the order header, item lines, and task actions. Customer, delivery, payment, timeline, metadata, notes, and totals are still placeholders.
+- Admin API errors now render inline on the pending-orders and order-details pages; loading and empty states are still missing.
+- Task actions are status-aware and disable while a request is in flight, so repeated clicks cannot send duplicate requests. There is still no success feedback/toast after an action completes.
 - Some `OrderService` operations are still `TODO`:
   - `getOrderByProcessInstanceKey`
   - `updateTotals`
@@ -660,19 +676,18 @@ http://localhost:6060/login
 
 ## Next Steps
 
-1. Add loading, error, and empty states to the admin pages and render API errors.
-2. Bind the pending-orders stats, filter chips, search, and Accept/Reject actions to real data.
-3. Replace the remaining order-details placeholders with API data and calculated totals, then add the per-status action labels.
+1. Add loading and empty states to the admin pages; action errors already render inline.
+2. Bind the pending-orders stats, filter chips, and search to real data.
+3. Replace the remaining order-details placeholders with API data and calculated totals.
 4. Move the Camunda process start to after the order transaction commits.
-5. Add dedicated Mark paid / Mark ready / Mark delivered actions and disable buttons while a request is in flight.
-6. Add action-specific success/error feedback and make repeated task submissions safe at the UI level.
-7. Add a standalone endpoint for manual order status changes.
-8. Complete the missing `OrderService` methods.
-9. Add seed data for products, categories, chefs, and staff accounts.
-10. Connect the contact page to the API.
-11. Enforce role-based authorization for CRUD operations.
-12. Fix the generated specs, add the missing DI providers, and add meaningful unit and integration tests.
-13. Add optional Docker Compose support for Oracle and Camunda.
+5. Add success feedback after task completion and cover the status-to-actions mapping with unit tests.
+6. Add a standalone endpoint for manual order status changes.
+7. Complete the missing `OrderService` methods.
+8. Add seed data for products, categories, chefs, and staff accounts.
+9. Connect the contact page to the API.
+10. Enforce role-based authorization for CRUD operations.
+11. Fix the generated specs, add the missing DI providers, and add meaningful unit and integration tests.
+12. Add optional Docker Compose support for Oracle and Camunda.
 
 ---
 
@@ -713,4 +728,4 @@ http://localhost:6060/login
 
 ## Summary
 
-The project has reached a working MVP for the customer journey, with a solid backend foundation and JWT security. The admin dashboard renders pending orders and order details from the API, and its Accept/Reject actions call the workflow task-completion endpoint. The backend can complete the Camunda kitchen, payment, preparation, and delivery tasks and mirror the result into the order status. The main focus now is per-status admin actions, loading/error feedback, the remaining order-details data, and the remaining service methods.
+The project has reached a working MVP for the customer journey, with a solid backend foundation and JWT security. The admin dashboard renders pending orders and order details from the API, and its status-aware task actions call the workflow task-completion endpoint. The backend can complete the Camunda kitchen, payment, preparation, and delivery tasks and mirror the result into the order status. The main focus now is success feedback, loading/empty states, the remaining order-details data, and the remaining service methods.

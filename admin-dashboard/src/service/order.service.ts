@@ -13,8 +13,8 @@ export class OrderService {
 
   constructor(private http: HttpClient) { }
 
-  getPendingOrders(page, size):Observable<Page<Order>> {
-    return this.http.get<Page<Order>>(`${this.baseUrl}/pending-orders`,{params:{page,size}})
+  getPendingOrders(orderStatusCode,page, size):Observable<Page<Order>> {
+    return this.http.get<Page<Order>>(`${this.baseUrl}/pending-orders`,{params:{orderStatusCode,page,size}})
           .pipe(
             response => response
           );

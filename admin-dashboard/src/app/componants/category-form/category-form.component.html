@@ -1,0 +1,96 @@
+<!-- UI-only category form.
+     The same component is routed for /categories/new and /categories/:id/edit.
+     Inputs are intentionally unbound; wire the Reactive Forms or ngModel setup in the TS file. -->
+
+<!-- Page Header Start -->
+<div class="container-xxl py-5 bg-dark hero-header mb-5">
+  <div class="container text-center my-5 pt-5 pb-4">
+    <h1 class="display-3 text-white mb-3">{{ 'management.categories.formHeroTitle' | translate }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb justify-content-center text-uppercase">
+        <li class="breadcrumb-item"><a routerLink="/pending-orders">{{ 'nav.dashboard' | translate }}</a></li>
+        <li class="breadcrumb-item"><a routerLink="/categories">{{ 'management.categories.heroTitle' | translate }}</a></li>
+        <li class="breadcrumb-item text-white active" aria-current="page">
+          {{ 'management.categories.formBreadcrumb' | translate }}
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Category Form Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+
+    <div class="admin-page-head">
+      <div>
+        <span class="admin-eyebrow">{{ 'management.categories.sectionTitle' | translate }}</span>
+        <h1 class="admin-page-title">{{ 'management.categories.formTitle' | translate }}</h1>
+        <p class="admin-page-subtitle">{{ 'management.categories.formSubtitle' | translate }}</p>
+      </div>
+      <a routerLink="/categories" class="btn btn-outline-secondary admin-primary-btn">
+        <i class="fa fa-arrow-left me-2"></i>{{ 'management.categories.backToList' | translate }}
+      </a>
+    </div>
+
+    <div class="admin-form-card">
+      <form novalidate>
+        <div class="admin-form-body">
+          <div class="row g-4">
+
+            <div class="col-lg-8">
+              <div class="row g-3">
+
+                <div class="col-md-6">
+                  <label class="form-label" for="categoryName">{{ 'management.categories.name' | translate }}</label>
+                  <input id="categoryName" type="text" class="form-control"
+                    [placeholder]="'management.categories.namePlaceholder' | translate">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="categoryFlag">
+                    {{ 'management.categories.flagLabel' | translate }}
+                  </label>
+                  <input id="categoryFlag" type="text" class="form-control"
+                    [placeholder]="'management.categories.flagPlaceholder' | translate">
+                  <div class="admin-form-hint mt-1">{{ 'management.categories.flagHint' | translate }}</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="categoryLogo">
+                    {{ 'management.categories.logoLabel' | translate }}
+                  </label>
+                  <input id="categoryLogo" type="text" class="form-control"
+                    [placeholder]="'management.categories.logoPlaceholder' | translate">
+                  <div class="admin-form-hint mt-1">{{ 'management.categories.logoHint' | translate }}</div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <span class="form-label d-block">{{ 'management.categories.previewTitle' | translate }}</span>
+              <div class="admin-preview">
+                <i class="fa fa-hamburger"></i>
+                <span>{{ 'management.categories.previewText' | translate }}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="admin-form-actions">
+          <a routerLink="/categories" class="btn btn-outline-secondary">
+            {{ 'management.categories.cancel' | translate }}
+          </a>
+          <button type="button" class="btn btn-primary admin-primary-btn">
+            <i class="fa fa-save me-2"></i>{{ 'management.categories.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+<!-- Category Form End -->

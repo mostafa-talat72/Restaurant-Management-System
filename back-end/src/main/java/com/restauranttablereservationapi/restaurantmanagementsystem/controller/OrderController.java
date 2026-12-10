@@ -33,9 +33,9 @@ public class OrderController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CASHIER', 'KITCHEN', 'DELIVERY')")
     @GetMapping("/pending-orders")
-    public ResponseEntity<Page<OrderDTO>> getPendingOrders(@RequestParam(defaultValue = "1") Integer page,
+    public ResponseEntity<Page<OrderDTO>> getPendingOrders(@RequestParam String orderStatusCode, @RequestParam(defaultValue = "1") Integer page,
                                                       @RequestParam(defaultValue = "10") Integer size){
-        return ResponseEntity.ok(orderService.getPendingOrders(page, size));
+        return ResponseEntity.ok(orderService.getPendingOrders(orderStatusCode, page, size));
     }
 
 
