@@ -18,7 +18,11 @@ export class Order {
 
   createdAt: Date;
 
+  createdBy: string;
+
   updatedAt: Date;
+
+  updatedBy: string;
 
   items: OrderItem[];
 }

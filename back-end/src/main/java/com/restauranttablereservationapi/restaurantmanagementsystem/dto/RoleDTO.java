@@ -20,5 +20,7 @@ public class RoleDTO {
 
     private String code;
 
+    private String name;
+
     private List<OrderStatusDTO> orderStatuses;
 }

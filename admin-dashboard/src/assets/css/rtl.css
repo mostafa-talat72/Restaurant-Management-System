@@ -218,3 +218,10 @@ html[dir="rtl"] .auth-input-group .form-control {
     border-radius: 0 10px 10px 0;
 }
 
+/* Admin form selects: in RTL the chevron stays on the inline-end (left) side
+   and the text gets room on that side instead of running under the arrow. */
+[dir="rtl"] .admin-form-card .form-select {
+    padding-left: 2.25rem;
+    background-position: left .75rem center;
+}
+

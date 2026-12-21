@@ -1,11 +1,9 @@
 export class ContactInfo {
   id: number;
 
-  name: string;
-
   email: string;
 
-  subject: string;
+  subject: { [key: string]: string };
 
-  message: string;
+  message: { [key: string]: string };
 }

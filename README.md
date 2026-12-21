@@ -4,7 +4,7 @@ A full-stack restaurant management system built as a final project. It covers th
 
 **Repository:** [mostafa-talat72/Restaurant-Management-System](https://github.com/mostafa-talat72/Restaurant-Management-System)
 
-> **Current stage:** Advanced MVP. The customer app works end-to-end, the admin dashboard has a working staff login, protected routes, an API-driven pending-orders list, status-aware task actions on the pending-orders and order-details pages, and static management mockups for products, categories, and users. The backend can complete the Camunda user tasks, while the management mockups still need API wiring and form logic.
+> **Current stage:** Advanced MVP. The customer app works end-to-end, the admin dashboard has a working staff login, protected routes, an API-driven pending-orders list, status-aware task actions on the pending-orders and order-details pages, and management pages for products, categories, and users with multilingual (per-language tab) form fields. Content is stored bilingually (English/Arabic JSON per field) with product availability statuses (`ACTIVE`/`INACTIVE`) and automatic seed data on startup. The backend can complete the Camunda user tasks; the management form TypeScript wiring (loading form DTOs, switching/adding/removing language tabs, submitting, delete confirmation handling) is still being completed.
 
 ---
 
@@ -44,7 +44,15 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 ## Current Status
 
-### Latest Update (2026-12-10)
+### Latest Update (2026-12-21)
+
+- Multilingual content: localized fields (product/category/chef names and descriptions, contact subject/message, order status, role, and user profile name/address) are stored as JSON text (`{"en":"...","ar":"..."}`) in existing `VARCHAR2` columns via `LanguageConverter`, validated by `@ValidLanguages` (supported keys `ar`/`en`; each field may carry one, both, or later more languages). Response DTOs expose a single `String` in the request language (from `Accept-Language`, with en → ar fallback), while parallel `*FormDTO`s return the full language map for edit forms.
+- Product availability: new `ProductStatus` lookup (`ACTIVE` / `INACTIVE`, bilingual names), linked from `Product` (`status_id`), exposed on product DTOs and accepted as `statusId` on product create/update payloads.
+- JPA auditing on orders (`created_at`/`created_by`/`updated_at`/`updated_by`): the auditor is the authenticated username, or `system` for background workers without a security context.
+- Seeders now live in `config.seeders` and run automatically on startup (idempotent, skip when rows exist): roles, order statuses (+ role mappings), test users for every role, user profiles, contact messages, categories, products (all seeded as `ACTIVE`), chefs, and product statuses — sourced from the bilingual SQL files in `final-project-911/sqlfiles`, which were converted to the same JSON shape (category lookups now use `JSON_VALUE(NAME, '$.en')`).
+- Admin forms: product/category/user forms use per-language tabs (choose/add/remove languages freely — no language is mandatory beyond the backend rule that a required field carries at least one non-blank translation), an add-language modal listing only not-yet-added languages, a product image preview that fills its box, a delete-confirmation modal on the products list, and a search button beside the search box. Response field names in the admin TypeScript models for products are single-language strings matching the backend DTOs.
+
+### Previous Update (2026-12-10)
 
 - Added `POST /orders/complete-task/{orderId}`. It completes the open Camunda user task for the order's current status, passes the approval variable when the step needs one, and mirrors the next status into `ORDERS.order_status_id`.
 - The task-completion flow handles `PENDING_KITCHEN_REVIEW`, `PENDING_PAYMENT`, `PREPARING`, and `OUT_FOR_DELIVERY`, including the kitchen and payment rejection paths.
@@ -88,7 +96,9 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Swagger UI and OpenAPI documentation.
 - English/Arabic translations with RTL support in both front-end apps.
 - BPMN order process with an automatic validation worker.
-- Automatic seeding for roles and order statuses.
+- Bilingual content storage and validation: localized fields accept/send JSON objects (`{"en":"...","ar":"..."}`), one or both languages; display responses resolve a single language from `Accept-Language`.
+- Automatic seeding on startup for roles, order statuses and their mappings, product statuses, test users (one per role) with profiles, contact messages, categories, products (seeded `ACTIVE`), and chefs.
+- JPA auditing fields on orders (timestamps and creating/modifying usernames, `system` for background jobs).
 
 ### Partially Implemented
 
@@ -96,11 +106,11 @@ All applications communicate through the REST API, with **JWT** used for authent
 |---|---|
 | Admin Pending Orders | Table, status badges, per-status task actions, page size, and pagination use live API data; stats, filter chips, and search are still static. Task buttons disable while submitting and action errors render inline. |
 | Admin Order Details | Header, item lines, and per-status task actions use the API; buttons disable while submitting and errors render inline. Customer, payment, timeline, metadata, and totals are still static. |
-| Admin Products / Categories / Users | List and add/edit pages exist with static demo rows and translated labels, and are protected by `AuthGuard`. Search, filters, pagination, delete buttons, form validation, and submits are UI only; the TypeScript classes are empty placeholders. |
+| Admin Products / Categories / Users | List and add/edit pages exist with translated labels and per-language tabbed fields (add/remove-language modal, image preview, delete-confirmation modal, search button), and are protected by `AuthGuard`. The TypeScript wiring (loading form DTOs, tab switching/add/remove behaviour, binds and submits, pending-delete handling) is still being completed; backend `*FormDTO` mapper methods exist but are not yet exposed by endpoints. |
 | Order Workflow | Process starts, auto-validation works, and the backend task-completion API handles kitchen review, payment, preparation, and delivery; both staff order views expose the matching per-status actions, while success feedback and edge-case hardening are pending. |
 | Order Service | `getOrderById` and task completion are implemented; get-by-process-key, update totals, cancel, and delete remain `TODO` |
 | Contact Page | UI only; the form does not submit to the backend |
-| Demo Data | No complete seed for products, categories, chefs, or staff users |
+| Demo Data | Backend seeders insert categories, products, chefs, test users with profiles, contact messages, and product statuses on an empty database; seeding is skipped once rows exist, so later manual edits are preserved. |
 | Automated Tests | Specs exist but are minimal; several generated specs still need DI providers such as `HttpClientTestingModule` and `RouterTestingModule` |
 
 ---
@@ -218,17 +228,17 @@ flowchart LR
   - Order reference, status, creation date, item count, and item lines come from the API.
   - Customer, delivery, payment, timeline, order metadata, notes, and totals are still static placeholders.
   - Task actions are generated from a shared status-to-actions config: Accept/Reject for kitchen review, Mark paid/Reject for payment, Mark ready for preparation, and Mark delivered for delivery. Successful actions replace the order with the API response, buttons disable while a request is in flight, errors render inline, and statuses without a task show a no-actions message.
-- Management pages (UI only for now):
-  - Products: `/products` list with a static product table, quick stats, search/category filters, pagination, and edit/delete actions; `/products/new` and `/products/:id/edit` share an add/edit form with name, category, price, image, and description fields plus an image preview.
-  - Categories: `/categories` list with a static category table, badge icons, product counts, pagination, and edit/delete actions; `/categories/new` and `/categories/:id/edit` share a form with name, badge label, logo icon, and icon preview.
-  - Users: `/users` list with static staff/customer rows, role badges, contact details, search/role filters, pagination, and edit/delete actions; `/users/new` and `/users/:id/edit` share a form split into account credentials and profile details.
-  - All six pages are guarded, translated in English and Arabic, and use shared styles in `styles.css` and `rtl.css`. The filters, pagination, delete buttons, and form submits are placeholders; the components' TypeScript classes are intentionally empty for the CRUD logic to be implemented next.
+- Management pages:
+  - Products: `/products` list with live API data (search box + search button, category filter, pagination via `ngb-pagination`, edit/delete actions with a delete-confirmation modal); `/products/new` and `/products/:id/edit` share an add/edit form with per-language tabbed name/description fields (add/remove-language modal), category dropdown, price, image path, and a filling image preview.
+  - Categories: `/categories` list with badge icons, product counts, pagination, and edit/delete actions; `/categories/new` and `/categories/:id/edit` share a form with a per-language tabbed name field, badge label, logo icon, and icon preview.
+  - Users: `/users` list with staff/customer rows, role badges, contact details, search/role filters, pagination, and edit/delete actions; `/users/new` and `/users/:id/edit` share a form split into account credentials and profile details, with per-language tabbed full-name and address fields.
+  - All six pages are guarded, translated in English and Arabic, and use shared styles in `styles.css` and `rtl.css`. The localized tab behaviour (switching, add/remove via the modal, remove-language confirmation) and the remaining form submits are still being wired in TypeScript; the backend mapper methods for the form DTOs are ready but not yet exposed by endpoints.
 - English/Arabic translations and RTL support.
 - Logout clears `sessionStorage` and redirects to `/login`.
 
 #### Still Needed in the Admin Dashboard
 
-- Wire the product, category, and user pages to the backend CRUD endpoints: load lists, add search/filter/pagination logic, load a record for edit, validate and submit the forms, and add delete confirmation.
+- Finish wiring the product, category, and user pages to the backend CRUD endpoints: load lists, add search/filter/pagination logic, load a record for edit (via the `*FormDTO` views), wire language tab switching/add/remove and the delete confirmation, validate and submit the forms.
 - Add loading and empty states; action errors now render inline, but initial page loading and empty feedback are still missing.
 - Bind the stats, filter chips, and search to real data.
 - Replace the remaining order-details placeholders with API data and calculated totals.
@@ -248,7 +258,7 @@ flowchart LR
 #### Data Management
 
 - **Categories:** read, create, update, delete, bulk operations.
-- **Products:** read, search, filter by category, create, update, delete, bulk operations.
+- **Products:** read, search, filter by category, create, update, delete, bulk operations; each product carries an availability status (`ACTIVE`/`INACTIVE`) accepted as `statusId` on create/update payloads.
 - **Chefs:** read, create, update, delete.
 - **Contacts:** read, create, delete.
 - **Orders:** create, list customer orders, list pending orders based on staff role, fetch a single order with its items for staff, and complete the current workflow user task.
@@ -397,7 +407,24 @@ REJECTED_PAYMENT
 CANCELLED
 ```
 
+### Product Statuses
+
+Product availability is also a seeded lookup table (no enum), referenced by code:
+
+| Code | Meaning |
+|---|---|
+| `ACTIVE` | Product is available (all seeded products start with this status) |
+| `INACTIVE` | Product is not available |
+
 ---
+
+### Multilingual Content
+
+Localized fields are stored as JSON text in the existing `VARCHAR2` columns and exposed as `Map<String, String>`:
+
+- **Storage:** `LanguageConverter` converts the map to JSON text on write and back on read. Oracle 19c has no native JSON type, and Hibernate's `@JdbcTypeCode(SqlTypes.JSON)` maps to `BLOB` there — a `LOB` column cannot be unique and cannot be ordered or compared with `=`, which the menu name/search/sort features need. Storing JSON text keeps those queries working while responses still carry JSON objects.
+- **Validation:** `@ValidLanguages` accepts only the supported keys (`ar`, `en`). A required field must carry at least one non-blank language; the choice of languages per record is free.
+- **Responses:** the regular DTOs return one `String` in the request language (from `Accept-Language`, falling back to English then Arabic). The parallel `*FormDTO`s return the full language map for edit forms.
 
 ## Project Structure
 
@@ -425,15 +452,20 @@ Restaurant Management System/
 ├── back-end/                    # Spring Boot API
 │   └── src/main/
 │       ├── java/.../
-│       │   ├── config/          # Security, CORS, seeders, Camunda deployment
+│       │   ├── annotation/      # @ValidLanguages
+│       │   ├── auditing/        # Current-auditor provider for JPA auditing
+│       │   ├── config/          # Security, CORS, Camunda deployment, JPA auditing
+│       │   │   └── seeders/     # Startup seeders (idempotent, run on empty tables)
 │       │   ├── controller/      # REST controllers
-│       │   ├── dto/
+│       │   ├── converter/       # LanguageConverter (localized JSON columns)
+│       │   ├── dto/             # Response DTOs (single-language) + *FormDTOs (all languages)
 │       │   ├── exception/
 │       │   ├── helper/
 │       │   ├── mapper/
 │       │   ├── model/
 │       │   ├── repo/
-│       │   └── service/
+│       │   ├── service/
+│       │   └── validator/       # SupportedLanguagesValidator
 │       └── resources/
 │           ├── application.yaml
 │           ├── bpmn/orderRequest.bpmn
@@ -564,35 +596,35 @@ cd back-end
 
 ## Seed Data
 
-The backend automatically seeds:
+The backend automatically seeds on startup (each seeder only inserts while its table is empty, so restarts and manual edits are safe):
 
-- Roles:
-  - `ADMIN`
-  - `CUSTOMER`
-  - `CASHIER`
-  - `KITCHEN`
-  - `DELIVERY`
-- Order statuses.
-- Role-to-order-status mappings.
+- Roles: `ADMIN`, `CUSTOMER`, `CASHIER`, `KITCHEN`, `DELIVERY`.
+- Order statuses and their role-to-order-status mappings.
+- Product statuses: `ACTIVE`, `INACTIVE`.
+- Categories and products (bilingual names/descriptions from the converted `final-project-911/sqlfiles` scripts; every seeded product starts `ACTIVE`).
+- Chefs (bilingual name/specialty).
+- Demo contact messages.
+- User profiles for the test accounts below (bilingual name/address, age, phone).
 
-### Not Seeded Automatically
+### Seeded Test Accounts
 
-- Products.
-- Categories.
-- Chefs.
-- Staff accounts.
+One test account per role, created by `UserSeeder` (passwords are for local testing only and are stored BCrypt-hashed):
 
-### Creating a Staff Account for Testing
+| Username | Password | Role |
+|---|---|---|
+| `test_admin` | `Admin123` | `ADMIN` |
+| `test_cashier` | `Cashier123` | `CASHIER` |
+| `test_kitchen` | `Kitchen123` | `KITCHEN` |
+| `test_delivery` | `Delivery123` | `DELIVERY` |
+| `test_customer` | `Customer123` | `CUSTOMER` |
 
-1. Sign up normally from the customer app. The account will have the `CUSTOMER` role.
-2. Change the account's role in the database to `ADMIN`, `CASHIER`, `KITCHEN`, or `DELIVERY`.
-3. Log in from:
+Log in from:
 
 ```text
 http://localhost:6060/login
 ```
 
-> The staff login endpoint rejects accounts with the `CUSTOMER` role.
+> The staff login endpoint rejects accounts with the `CUSTOMER` role (`test_customer` uses the customer login instead).
 
 ---
 
@@ -617,6 +649,8 @@ http://localhost:6060/login
 | `POST` | `/products` | Create a product |
 | `PUT` | `/products` | Update a product |
 | `DELETE` | `/products?id=...` | Delete a product |
+
+> Localized fields (`name`, `description`, ...) are sent and stored as JSON objects in requests — one language or both: `"name": {"en": "Chicken Burger", "ar": "برجر دجاج"}`. Responses return each localized field as a single string in the `Accept-Language` language.
 
 ### Categories
 
@@ -668,7 +702,7 @@ http://localhost:6060/login
 - The automatic validation worker always returns `APPROVE` and always sets the order status to `PENDING_KITCHEN_REVIEW`.
 - The Camunda process starts before the create-order transaction commits, so the validation worker can race the order insert.
 - Role restrictions for product, category, and chef CRUD are incomplete; any authenticated user can currently access them.
-- There is no complete demo-data seed.
+- Demo seed data (categories, products, chefs, test users/profiles, contact messages, statuses) is inserted by backend seeders only while the tables are empty; the bilingual source scripts live outside this repo in `final-project-911/sqlfiles` and have been converted to the JSON shape.
 - The contact page is UI only.
 - Automated test coverage is limited; generated specs are minimal and several still need DI providers such as `HttpClientTestingModule` and `RouterTestingModule`.
 
@@ -683,7 +717,7 @@ http://localhost:6060/login
 5. Add success feedback after task completion and cover the status-to-actions mapping with unit tests.
 6. Add a standalone endpoint for manual order status changes.
 7. Complete the missing `OrderService` methods.
-8. Add seed data for products, categories, chefs, and staff accounts.
+8. Expose the `*FormDTO` views from endpoints and finish the admin management form wiring (tab switching/add/remove, submits, delete confirmation handling).
 9. Connect the contact page to the API.
 10. Enforce role-based authorization for CRUD operations.
 11. Fix the generated specs, add the missing DI providers, and add meaningful unit and integration tests.
@@ -703,6 +737,7 @@ http://localhost:6060/login
 - The JWT is stored in `sessionStorage` and attached by the `AuthInterceptor` in both Angular apps.
 - Admin API calls send the JWT and `Accept-Language` through the admin `AuthInterceptor`.
 - Backend error messages support English and Arabic through `Accept-Language`.
+- Localized columns store JSON text (`{"en":"...","ar":"..."}`) in `VARCHAR2` via `LanguageConverter`. On Oracle 19c (no native JSON type) `@JdbcTypeCode(SqlTypes.JSON)` would map to `BLOB`, which cannot be unique, ordered, or compared with `=` — all needed by menu search/sort/duplicate checks. Response DTOs resolve one language per field from `Accept-Language` (fallback en → ar); `*FormDTO`s return the full map for edit forms.
 - Workflow task completion is backend-orchestrated: it looks up the open user task by `processInstanceKey` + `elementId`, completes it with the variables the BPMN gateways read, then updates `ORDERS.order_status_id`. Completing a task from Camunda Tasklist does not update the application database.
 - The task endpoint accepts an optional `{ "decision": true | false }` body. The value is required for kitchen review and payment; preparation and delivery ignore it.
 - CORS is currently limited to the local development origins.

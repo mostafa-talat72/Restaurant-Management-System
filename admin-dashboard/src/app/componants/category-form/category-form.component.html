@@ -1,6 +1,8 @@
 <!-- UI-only category form.
      The same component is routed for /categories/new and /categories/:id/edit.
-     Inputs are intentionally unbound; wire the Reactive Forms or ngModel setup in the TS file. -->
+     Inputs are intentionally unbound; wire the Reactive Forms or ngModel setup in the TS file.
+     The localized tabs (.admin-l10n-tabs) are static markup too: one tab per
+     chosen language, added/removed freely — no language is required. -->
 
 <!-- Page Header Start -->
 <div class="container-xxl py-5 bg-dark hero-header mb-5">
@@ -42,10 +44,77 @@
             <div class="col-lg-8">
               <div class="row g-3">
 
-                <div class="col-md-6">
-                  <label class="form-label" for="categoryName">{{ 'management.categories.name' | translate }}</label>
-                  <input id="categoryName" type="text" class="form-control"
-                    [placeholder]="'management.categories.namePlaceholder' | translate">
+                <div class="col-12">
+                  <div class="admin-l10n-head">
+                    <label class="form-label mb-0" for="categoryNameEn">{{ 'management.categories.name' | translate }}</label>
+                  </div>
+                  <div class="admin-l10n">
+                    <div class="admin-l10n-tabs" role="tablist"
+                      [attr.aria-label]="'management.categories.name' | translate">
+                      <div class="admin-l10n-tab active" role="tab" tabindex="0" aria-selected="true">
+                        <span>English</span>
+                        <button type="button" class="admin-l10n-tab-close"
+                          [attr.aria-label]="'management.common.removeLanguage' | translate">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </div>
+                      <div class="admin-l10n-tab" role="tab" tabindex="0" aria-selected="false">
+                        <span>العربية</span>
+                        <button type="button" class="admin-l10n-tab-close"
+                          [attr.aria-label]="'management.common.removeLanguage' | translate">
+                          <i class="fa fa-times"></i>
+                        </button>
+                      </div>
+                      <div class="admin-l10n-tools">
+                        <button type="button" class="admin-l10n-add" data-bs-toggle="modal"
+                          data-bs-target="#categoryNameAddLanguageModal">
+                          <i class="fa fa-plus me-1"></i>{{ 'management.common.addLanguage' | translate }}
+                        </button>
+                      </div>
+                    </div>
+                    <div class="admin-l10n-row">
+                      <input id="categoryNameEn" type="text" class="form-control" dir="auto"
+                        [placeholder]="'management.categories.namePlaceholder' | translate">
+                    </div>
+                    <!-- Add-language modal (shape only): the TS enables the
+                         not-yet-added languages here and closes on selection. -->
+                    <div class="modal fade" id="categoryNameAddLanguageModal" tabindex="-1"
+                      aria-labelledby="categoryNameAddLanguageModalLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="categoryNameAddLanguageModalLabel">
+                              {{ 'management.common.addLanguage' | translate }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            <p class="admin-form-hint mb-3">{{ 'management.common.chooseLanguage' | translate }}</p>
+                            <div class="admin-l10n-lang-list">
+                              <button type="button" class="admin-l10n-lang-option" disabled>
+                                <span>English</span>
+                                <span class="admin-l10n-lang-state">
+                                  <i class="fa fa-check"></i>{{ 'management.common.added' | translate }}
+                                </span>
+                              </button>
+                              <button type="button" class="admin-l10n-lang-option">
+                                <span>العربية</span>
+                                <span class="admin-l10n-lang-add">
+                                  <i class="fa fa-plus"></i>{{ 'management.common.add' | translate }}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                              {{ 'management.common.cancel' | translate }}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="admin-form-hint mt-1">{{ 'management.common.localizedHint' | translate }}</div>
                 </div>
 
                 <div class="col-md-6">

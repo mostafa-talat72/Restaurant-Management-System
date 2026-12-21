@@ -1,4 +1,4 @@
-package com.restauranttablereservationapi.restaurantmanagementsystem.config;
+package com.restauranttablereservationapi.restaurantmanagementsystem.config.seeders;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Chef;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ChefRepo;
@@ -13,7 +13,7 @@ import java.util.Map;
 // Default chefs (bilingual), inserted on startup only while the table is empty.
 // Source data: final-project-911/sqlfiles/3.Chefs.sql.
 @Component
-@Order(9)
+@Order(10)
 @RequiredArgsConstructor
 public class ChefSeeder implements CommandLineRunner {
 

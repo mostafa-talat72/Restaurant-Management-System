@@ -18,6 +18,8 @@ public class UserDetailsDTO {
 
     private Long userId;
 
+    private String name;
+
     private Integer age;
 
     private String phoneNumber;

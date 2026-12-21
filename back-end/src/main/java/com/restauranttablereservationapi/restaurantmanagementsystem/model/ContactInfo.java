@@ -1,13 +1,16 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.model;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.annotation.ValidLanguages;
+import com.restauranttablereservationapi.restaurantmanagementsystem.converter.LanguageConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.Map;
 
 // Standalone table for "contact us" entries. Email is a unique column, so the
 // service checks it before insert to answer 400 instead of letting ORA-00001
@@ -24,23 +27,20 @@ public class ContactInfo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "{contact.name.required}")
-    @Size(max = 100, message = "{contact.name.size}")
-    @Column(nullable = false)
-    private String name;
-
     @Email(message = "{contact.email.invalid}")
     @Size(max = 255, message = "{contact.email.size}")
     @Column(unique = true)
     private String email;
 
-    @Size(max = 255, message = "{contact.subject.size}")
-    private String subject;
+    @Convert(converter = LanguageConverter.class)
+    @ValidLanguages
+    private Map<String, @Size(max = 255, message = "{contact.subject.size}") String> subject;
 
     // 1000 like Product.description: the default varchar(255) truncates real
     // messages with ORA-12899.
-    @Size(max = 1000, message = "{contact.message.size}")
+    @Convert(converter = LanguageConverter.class)
+    @ValidLanguages
     @Column(length = 1000)
-    private String message;
+    private Map<String, @Size(max = 1000, message = "{contact.message.size}") String> message;
 
 }

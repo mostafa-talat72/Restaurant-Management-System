@@ -1,9 +1,11 @@
-package com.restauranttablereservationapi.restaurantmanagementsystem.config;
+package com.restauranttablereservationapi.restaurantmanagementsystem.config.seeders;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Category;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Product;
+import com.restauranttablereservationapi.restaurantmanagementsystem.model.ProductStatus;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.CategoryRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ProductRepo;
+import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ProductStatusRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
@@ -15,16 +17,18 @@ import java.util.List;
 import java.util.Map;
 
 // Default menu products (bilingual), inserted on startup only while the table
-// is empty. Categories must already exist (CategorySeeder at @Order(7)); a
-// product whose category is missing is skipped instead of failing startup.
-// Source data: final-project-911/sqlfiles/2.Products.sql.
+// is empty, and linked to the ACTIVE product status. Categories
+// (CategorySeeder at @Order(7)) and statuses (ProductStatusSeeder at @Order(8))
+// must already exist; a product whose category is missing is skipped instead
+// of failing startup. Source data: final-project-911/sqlfiles/2.Products.sql.
 @Component
-@Order(8)
+@Order(9)
 @RequiredArgsConstructor
 public class ProductSeeder implements CommandLineRunner {
 
     private final ProductRepo productRepo;
     private final CategoryRepo categoryRepo;
+    private final ProductStatusRepo productStatusRepo;
 
     private record SeedProduct(String nameEn, String nameAr, String descriptionEn,
                                String descriptionAr, BigDecimal price, String image,
@@ -96,7 +100,19 @@ public class ProductSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        ProductStatus active = productStatusRepo.findByCode("ACTIVE").orElse(null);
+
         if (productRepo.count() > 0) {
+            // Products seeded before statuses existed have STATUS_ID null;
+            // backfill them to ACTIVE once, existing statuses stay untouched.
+            if (active != null) {
+                productRepo.findAll().stream()
+                        .filter(product -> product.getStatus() == null)
+                        .forEach(product -> {
+                            product.setStatus(active);
+                            productRepo.save(product);
+                        });
+            }
             return;
         }
 
@@ -115,6 +131,7 @@ public class ProductSeeder implements CommandLineRunner {
             product.setPrice(seed.price());
             product.setImage(seed.image());
             product.setCategory(category);
+            product.setStatus(active);
             productRepo.save(product);
         }
     }

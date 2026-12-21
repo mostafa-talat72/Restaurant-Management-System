@@ -1,5 +1,7 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.model;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.annotation.ValidLanguages;
+import com.restauranttablereservationapi.restaurantmanagementsystem.converter.LanguageConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -9,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Map;
 
 // Lookup table for the order lifecycle. No enum on purpose: the rows live in the
 // DB (seeded by OrderStatusSeeder) and services reference them by code.
@@ -29,9 +32,10 @@ public class OrderStatus {
     @Column(nullable = false, unique = true, length = 50)
     private String code;
 
-    @Size(max = 100, message = "{orderStatus.name.size}")
-    @Column(length = 100)
-    private String name;
+    @Convert(converter = LanguageConverter.class)
+    @ValidLanguages
+    @Column(length = 1000)
+    private Map<String, @Size(max = 100, message = "{orderStatus.name.size}") String> name;
 
     @ManyToMany
     @JoinTable(

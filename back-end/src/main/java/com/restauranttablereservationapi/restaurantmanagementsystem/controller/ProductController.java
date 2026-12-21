@@ -1,6 +1,7 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.controller;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductUpdateDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ProductService;
@@ -53,6 +54,11 @@ public class ProductController {
         return ResponseEntity.ok(productService.getProductById(id));
     }
 
+    @GetMapping("/update/{id}")
+    public ResponseEntity<ProductFormDTO> getProductFormById(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.getProductFormById(id));
+    }
+
     @PostMapping
     public ResponseEntity<ProductDTO> saveProduct(@Valid @RequestBody ProductRequestDTO requestDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.saveProduct(requestDTO));
@@ -93,6 +99,5 @@ public class ProductController {
                                                    @RequestParam(defaultValue = "1") Integer page,
                                                    @RequestParam(defaultValue = "10") Integer size) {
         return ResponseEntity.ok(productService.search(key, page, size));
-
     }
 }

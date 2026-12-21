@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 // Rules: unique name on insert and update, a category that still has products
@@ -57,7 +58,7 @@ public class CategoryServiceImpl implements CategoryService {
         if(categoryRepo.existsByName(requestDTO.getName())){
             throw new BadRequestException(
                     messageResolver.resolve( "category.name.duplicate"
-                            ,requestDTO.getName())
+                            ,localizedLabel(requestDTO.getName()))
             );
         }
         Category category = categoryMapper.convertFromCategoryRequestDtoToCategory(requestDTO);
@@ -85,7 +86,7 @@ public class CategoryServiceImpl implements CategoryService {
                 && categoryRepo.existsByNameAndIdNot(updateDTO.getName(), updateDTO.getId())){
             throw new BadRequestException(
                     messageResolver.resolve( "category.name.duplicate"
-                            ,updateDTO.getName())
+                            ,localizedLabel(updateDTO.getName()))
             );
         }
         categoryMapper.updateCategoryFromCategoryUpdateDto(updateDTO, category);
@@ -122,6 +123,16 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void deleteCategories(List<Long> ids) {
         ids.stream().distinct().sorted().forEach(this::deleteCategory);
+    }
+
+
+    // Error messages name one value, not the whole JSON map.
+    private String localizedLabel(Map<String, String> value) {
+        if (value == null) {
+            return "";
+        }
+        return value.getOrDefault("en",
+                value.getOrDefault("ar", value.toString()));
     }
 
 

@@ -37,22 +37,15 @@
       <div class="admin-stat-card">
         <span class="admin-stat-icon admin-stat-icon--primary"><i class="fa fa-box"></i></span>
         <div>
-          <span class="admin-stat-value">12</span>
+          <span class="admin-stat-value">{{totalElements}}</span>
           <span class="admin-stat-label">{{ 'management.products.statTotal' | translate }}</span>
         </div>
       </div>
       <div class="admin-stat-card">
         <span class="admin-stat-icon admin-stat-icon--info"><i class="fa fa-layer-group"></i></span>
         <div>
-          <span class="admin-stat-value">5</span>
+          <span class="admin-stat-value">{{categories.length}}</span>
           <span class="admin-stat-label">{{ 'management.products.statCategories' | translate }}</span>
-        </div>
-      </div>
-      <div class="admin-stat-card">
-        <span class="admin-stat-icon admin-stat-icon--success"><i class="fa fa-tag"></i></span>
-        <div>
-          <span class="admin-stat-value">$9.60</span>
-          <span class="admin-stat-label">{{ 'management.products.statAverage' | translate }}</span>
         </div>
       </div>
     </div>
@@ -63,16 +56,17 @@
         <div class="admin-panel-toolbar">
           <div class="admin-search">
             <i class="fa fa-search"></i>
-            <input type="search" class="form-control"
-              [placeholder]="'management.products.searchPlaceholder' | translate">
+            <input #key type="search" class="form-control"
+              [placeholder]="'management.products.searchPlaceholder' | translate" (input)="search(key.value)">
           </div>
-          <select class="form-select" [attr.aria-label]="'management.products.categoryLabel' | translate">
-            <option selected>{{ 'management.products.allCategories' | translate }}</option>
-            <option>Burgers</option>
-            <option>Pizza</option>
-            <option>Main Course</option>
-            <option>Salads</option>
-            <option>Desserts</option>
+          <button type="button" class="btn btn-primary admin-primary-btn"
+            [attr.aria-label]="'management.common.searchButton' | translate" (click)="search(key.value)">
+            <i class="fa fa-search me-1"></i>{{ 'management.common.searchButton' | translate }}
+          </button>
+          <select class="form-select" [attr.aria-label]="'management.products.categoryLabel' | translate"
+            (change)="onCategoryChange()" [(ngModel)]="selectedCategoryId">
+            <option selected [ngValue]="null">{{ 'management.products.allCategories' | translate }}</option>
+            <option *ngFor="let category of categories" [ngValue]="category.id">{{category.name}}</option>
           </select>
         </div>
       </div>
@@ -90,165 +84,34 @@
           </thead>
           <tbody>
 
-            <tr>
+            <tr *ngFor="let product of products">
               <td>
                 <div class="admin-entity">
-                  <img class="admin-entity-thumb" src="assets/img/foods/chickenburger.jpg" alt="Chicken Burger">
+                  <img class="admin-entity-thumb" src="assets/img/{{product.image}}" alt="{{product.name}}">
                   <div>
-                    <span class="admin-entity-name">Chicken Burger</span>
+                    <span class="admin-entity-name">{{product.name}}</span>
                     <span class="admin-entity-sub admin-entity-sub--clamp">
-                      Crispy chicken, lettuce, tomato, and house sauce.
+                      {{product.description}}
                     </span>
                   </div>
                 </div>
               </td>
-              <td><span class="admin-badge admin-badge--muted">Burgers</span></td>
-              <td class="admin-price">$8.50</td>
+              <td><span class="admin-badge admin-badge--muted">{{product.category.name}}</span></td>
+              <td class="admin-price">${{product.price}}</td>
               <td>
                 <span class="admin-badge admin-badge--success">
-                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
+                  <i class="fa fa-circle"></i>{{product.status.name}}
                 </span>
               </td>
               <td class="text-end">
                 <div class="admin-row-actions">
-                  <a routerLink="/products/1/edit" class="admin-icon-btn"
+                  <a routerLink="/products/{{product.id}}/edit" class="admin-icon-btn"
                     [attr.aria-label]="'management.common.edit' | translate">
                     <i class="fa fa-pen"></i>
                   </a>
-                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
-                    [attr.aria-label]="'management.common.delete' | translate">
-                    <i class="fa fa-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <div class="admin-entity">
-                  <img class="admin-entity-thumb" src="assets/img/foods/beefburger.jpg" alt="Beef Burger">
-                  <div>
-                    <span class="admin-entity-name">Beef Burger</span>
-                    <span class="admin-entity-sub admin-entity-sub--clamp">
-                      Grilled beef, cheddar, and caramelized onions.
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="admin-badge admin-badge--muted">Burgers</span></td>
-              <td class="admin-price">$9.75</td>
-              <td>
-                <span class="admin-badge admin-badge--success">
-                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="admin-row-actions">
-                  <a routerLink="/products/2/edit" class="admin-icon-btn"
-                    [attr.aria-label]="'management.common.edit' | translate">
-                    <i class="fa fa-pen"></i>
-                  </a>
-                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
-                    [attr.aria-label]="'management.common.delete' | translate">
-                    <i class="fa fa-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <div class="admin-entity">
-                  <img class="admin-entity-thumb" src="assets/img/foods/chickenpizza.jpg" alt="Chicken Pizza">
-                  <div>
-                    <span class="admin-entity-name">Chicken Pizza</span>
-                    <span class="admin-entity-sub admin-entity-sub--clamp">
-                      Stone-baked pizza with grilled chicken and mozzarella.
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="admin-badge admin-badge--muted">Pizza</span></td>
-              <td class="admin-price">$11.25</td>
-              <td>
-                <span class="admin-badge admin-badge--success">
-                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="admin-row-actions">
-                  <a routerLink="/products/3/edit" class="admin-icon-btn"
-                    [attr.aria-label]="'management.common.edit' | translate">
-                    <i class="fa fa-pen"></i>
-                  </a>
-                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
-                    [attr.aria-label]="'management.common.delete' | translate">
-                    <i class="fa fa-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <div class="admin-entity">
-                  <img class="admin-entity-thumb" src="assets/img/foods/mixcheesepizza.jpg" alt="Mix Cheese Pizza">
-                  <div>
-                    <span class="admin-entity-name">Mix Cheese Pizza</span>
-                    <span class="admin-entity-sub admin-entity-sub--clamp">
-                      Four-cheese blend on a thin crispy crust.
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="admin-badge admin-badge--muted">Pizza</span></td>
-              <td class="admin-price">$10.50</td>
-              <td>
-                <span class="admin-badge admin-badge--success">
-                  <i class="fa fa-circle"></i>{{ 'management.common.active' | translate }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="admin-row-actions">
-                  <a routerLink="/products/4/edit" class="admin-icon-btn"
-                    [attr.aria-label]="'management.common.edit' | translate">
-                    <i class="fa fa-pen"></i>
-                  </a>
-                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
-                    [attr.aria-label]="'management.common.delete' | translate">
-                    <i class="fa fa-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <div class="admin-entity">
-                  <img class="admin-entity-thumb" src="assets/img/foods/grilledchicken.jpg" alt="Grilled Chicken">
-                  <div>
-                    <span class="admin-entity-name">Grilled Chicken</span>
-                    <span class="admin-entity-sub admin-entity-sub--clamp">
-                      Char-grilled chicken served with rice and vegetables.
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="admin-badge admin-badge--muted">Main Course</span></td>
-              <td class="admin-price">$13.00</td>
-              <td>
-                <span class="admin-badge admin-badge--warning">
-                  <i class="fa fa-circle"></i>{{ 'management.common.inactive' | translate }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="admin-row-actions">
-                  <a routerLink="/products/5/edit" class="admin-icon-btn"
-                    [attr.aria-label]="'management.common.edit' | translate">
-                    <i class="fa fa-pen"></i>
-                  </a>
-                  <button type="button" class="admin-icon-btn admin-icon-btn--danger"
-                    [attr.aria-label]="'management.common.delete' | translate">
+                  <button type="button" class="admin-icon-btn admin-icon-btn--danger" data-bs-toggle="modal"
+                    data-bs-target="#productDeleteModal" [attr.aria-label]="'management.common.delete' | translate"
+                    (click)="pendingDeleteProductId = product.id">
                     <i class="fa fa-trash"></i>
                   </button>
                 </div>
@@ -259,16 +122,62 @@
         </table>
       </div>
 
+      <!-- Delete confirmation (shape only): the TS records the pending
+           product on open and deletes it when Delete is clicked. -->
+      <div class="modal fade" id="productDeleteModal" tabindex="-1" aria-labelledby="productDeleteModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="productDeleteModalLabel">
+                {{ 'management.products.deleteTitle' | translate }}
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              {{ 'management.products.deleteConfirm' | translate }}
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                {{ 'management.common.cancel' | translate }}
+              </button>
+              <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="deleteProduct()">
+                <i class="fa fa-trash-alt me-1"></i>{{ 'management.common.delete' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="admin-panel-footer">
-        <span>{{ 'management.common.showing' | translate: {from: 1, to: 5, total: 12} }}</span>
+        <div class="page-size">
+          <label for="pageSize" class="form-label mb-0">{{ 'products.pageSize' | translate }}</label>
+          <select id="pageSize" class="form-select form-select-sm w-auto" [ngModel]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizes" [ngValue]="size">{{ size }}</option>
+          </select>
+        </div>
+
         <nav class="menu-pagination" [attr.aria-label]="'pagination.label' | translate">
-          <ul class="pagination mb-0">
-            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
-            <li class="page-item active"><span class="page-link">1</span></li>
-            <li class="page-item"><span class="page-link">2</span></li>
-            <li class="page-item"><span class="page-link">3</span></li>
-            <li class="page-item"><span class="page-link">&raquo;</span></li>
-          </ul>
+          <ngb-pagination [collectionSize]="totalElements" [page]="page" [pageSize]="pageSize" [maxSize]="5"
+            [rotate]="true" [boundaryLinks]="true" [directionLinks]="true" (pageChange)="onPageChange($event)">
+            <ng-template ngbPaginationFirst>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.first' | translate">&laquo;&laquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationPrevious>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.previous' | translate">&laquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationNext>
+              <span class="page-arrow" aria-hidden="true" [attr.title]="'pagination.next' | translate">&raquo;</span>
+            </ng-template>
+            <ng-template ngbPaginationLast>
+              <span class="page-arrow" aria-hidden="true"
+                [attr.title]="'pagination.last' | translate">&raquo;&raquo;</span>
+            </ng-template>
+          </ngb-pagination>
+          <span class="page-status">{{ 'pagination.pageOf' | translate: {current: page, total: totalPages} }}</span>
         </nav>
       </div>
     </div>

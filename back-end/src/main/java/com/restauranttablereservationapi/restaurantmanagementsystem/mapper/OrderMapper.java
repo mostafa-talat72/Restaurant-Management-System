@@ -34,5 +34,8 @@ public interface OrderMapper {
     @Mapping(target = "processInstanceKey", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    // Audit fields are filled by Spring Data auditing, never from the request.
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "updatedBy", ignore = true)
     Order convertFromOrderRequestDtoToOrder(OrderRequestDTO requestDTO);
 }

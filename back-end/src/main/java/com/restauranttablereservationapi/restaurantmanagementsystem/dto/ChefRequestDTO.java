@@ -1,11 +1,15 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.dto;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.annotation.ValidLanguages;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.Map;
 
 // Payload for POST /chefs. The id is database generated, never sent by the client.
 @Getter
@@ -14,9 +18,10 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ChefRequestDTO {
 
-    @NotBlank(message = "{chef.name.required}")
-    @Size(max = 100, message = "{chef.name.size}")
-    private String name;
+    @NotEmpty(message = "{chef.name.required}")
+    @ValidLanguages
+    private Map<String, @NotBlank(message = "{chef.name.required}")
+            @Size(max = 100, message = "{chef.name.size}") String> name;
 
     @Size(max = 255, message = "{chef.logoPath.size}")
     private String logoPath;
@@ -30,7 +35,8 @@ public class ChefRequestDTO {
     @Size(max = 255, message = "{chef.link.size}")
     private String twitterLink;
 
-    @NotBlank(message = "{chef.specialty.required}")
-    @Size(max = 255, message = "{chef.specialty.size}")
-    private String specialty;
+    @NotEmpty(message = "{chef.specialty.required}")
+    @ValidLanguages
+    private Map<String, @NotBlank(message = "{chef.specialty.required}")
+            @Size(max = 255, message = "{chef.specialty.size}") String> specialty;
 }

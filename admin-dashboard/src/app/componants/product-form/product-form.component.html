@@ -1,6 +1,11 @@
-<!-- UI-only product form.
-     The same component is routed for /products/new and /products/:id/edit.
-     Inputs are intentionally unbound; wire the Reactive Forms or ngModel setup in the TS file. -->
+<!-- Product add/edit form (/products/new and /products/:id/edit).
+     Template-driven bindings (ngModel) against the `product` object.
+     Each localized field (name, description) owns:
+       - a Set of selected language keys (nameSelectedLanguage / descriptionSelectedLanguage)
+       - an active language key       (nameActiveLang / descriptionActiveLang)
+     Tabs render only selected languages; the modal lists every supported
+     language and disables the already-selected ones. The TS file owns the
+     state logic (init from loaded data, switching, submit payload). -->
 
 <!-- Page Header Start -->
 <div class="container-xxl py-5 bg-dark hero-header mb-5">
@@ -42,48 +47,204 @@
             <div class="col-lg-8">
               <div class="row g-3">
 
-                <div class="col-md-7">
-                  <label class="form-label" for="productName">{{ 'management.products.name' | translate }}</label>
-                  <input id="productName" type="text" class="form-control"
-                    [placeholder]="'management.products.namePlaceholder' | translate">
+                <!-- ===== Product name (localized) ===== -->
+                <div class="col-12">
+                  <div class="admin-l10n-head">
+                    <label class="form-label mb-0" for="productNameActive">
+                      {{ 'management.products.name' | translate }}
+                    </label>
+                  </div>
+                  <div class="admin-l10n">
+                    <div class="admin-l10n-tabs" role="tablist"
+                      [attr.aria-label]="'management.products.name' | translate">
+
+                      <ng-container *ngFor="let language of supportedLanguages">
+                        <div *ngIf="isSelected(nameSelectedLanguage, language.key)" class="admin-l10n-tab" role="tab"
+                          tabindex="0" [class.active]="language.key === nameActiveLang"
+                          [attr.aria-selected]="language.key === nameActiveLang"
+                          (click)="nameActiveLang = language.key">
+                          <span>{{ language.label }}</span>
+                          <button type="button" class="admin-l10n-tab-close"
+                            [attr.aria-label]="'management.common.removeLanguage' | translate"
+                            (click)="$event.stopPropagation(); deselectLanguage(nameSelectedLanguage, language.key)">
+                            <i class="fa fa-times"></i>
+                          </button>
+                        </div>
+                      </ng-container>
+
+                      <div class="admin-l10n-tools">
+                        <button type="button" class="admin-l10n-add" data-bs-toggle="modal"
+                          data-bs-target="#productNameAddLanguageModal">
+                          <i class="fa fa-plus me-1"></i>{{ 'management.common.addLanguage' | translate }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="admin-l10n-row">
+                      <input id="productNameActive" type="text" class="form-control" dir="auto" name="productNameActive"
+                        [(ngModel)]="product.name[nameActiveLang]"
+                        [placeholder]="'management.products.namePlaceholder' | translate">
+                    </div>
+
+                    <!-- Add-language modal for the name field: lists every
+                        supported language, already-selected ones disabled. -->
+                    <div class="modal fade" id="productNameAddLanguageModal" tabindex="-1"
+                      aria-labelledby="productNameAddLanguageModalLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="productNameAddLanguageModalLabel">
+                              {{ 'management.common.addLanguage' | translate }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            <p class="admin-form-hint mb-3">{{ 'management.common.chooseLanguage' | translate }}</p>
+                            <div class="admin-l10n-lang-list">
+                              <button *ngFor="let language of supportedLanguages" type="button"
+                                class="admin-l10n-lang-option"
+                                [disabled]="isSelected(nameSelectedLanguage, language.key)"
+                                (click)="selectLanguage(nameSelectedLanguage, language.key)" data-bs-dismiss="modal">
+                                <span>{{ language.label }}</span>
+                                <span *ngIf="isSelected(nameSelectedLanguage, language.key)"
+                                  class="admin-l10n-lang-state">
+                                  <i class="fa fa-check"></i>{{ 'management.common.added' | translate }}
+                                </span>
+                                <span *ngIf="!isSelected(nameSelectedLanguage, language.key)"
+                                  class="admin-l10n-lang-add">
+                                  <i class="fa fa-plus"></i>{{ 'management.common.add' | translate }}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                              {{ 'management.common.cancel' | translate }}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="admin-form-hint mt-1">{{ 'management.common.localizedHint' | translate }}</div>
                 </div>
 
-                <div class="col-md-5">
+                <!-- ===== Category + price ===== -->
+                <div class="col-md-6">
                   <label class="form-label" for="productCategory">
                     {{ 'management.products.categoryLabel' | translate }}
                   </label>
-                  <select id="productCategory" class="form-select">
-                    <option selected disabled>{{ 'management.products.categoryPlaceholder' | translate }}</option>
-                    <option>Burgers</option>
-                    <option>Pizza</option>
-                    <option>Main Course</option>
-                    <option>Salads</option>
-                    <option>Desserts</option>
+                  <select id="productCategory" class="form-select" name="productCategory"
+                    [(ngModel)]="selectedCategoryId">
+                    <option [ngValue]="null" disabled>{{ 'management.products.categoryPlaceholder' | translate }}
+                    </option>
+                    <option *ngFor="let category of categories" [ngValue]="category.id"
+                      (click)="selectedCategoryId = category.id">
+                      {{ category.name }}
+                    </option>
                   </select>
                 </div>
 
-                <div class="col-md-5">
-                  <label class="form-label" for="productPrice">{{ 'management.products.priceLabel' | translate }}</label>
+                <div class="col-md-6">
+                  <label class="form-label" for="productPrice">
+                    {{ 'management.products.priceLabel' | translate }}
+                  </label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
-                    <input id="productPrice" type="number" min="0" step="0.01" class="form-control"
-                      [placeholder]="'management.products.pricePlaceholder' | translate">
+                    <input id="productPrice" type="number" min="0" step="0.01" class="form-control" name="productPrice"
+                      [(ngModel)]="product.price" [placeholder]="'management.products.pricePlaceholder' | translate">
                   </div>
                 </div>
 
                 <div class="col-md-7">
-                  <label class="form-label" for="productImage">{{ 'management.products.imageLabel' | translate }}</label>
-                  <input id="productImage" type="text" class="form-control"
-                    [placeholder]="'management.products.imagePlaceholder' | translate">
+                  <label class="form-label" for="productImage">
+                    {{ 'management.products.imageLabel' | translate }}
+                  </label>
+                  <input id="productImage" type="text" class="form-control" name="productImage"
+                    [(ngModel)]="product.image" [placeholder]="'management.products.imagePlaceholder' | translate">
                   <div class="admin-form-hint mt-1">{{ 'management.products.imageHint' | translate }}</div>
                 </div>
 
+                <!-- ===== Product description (localized) ===== -->
                 <div class="col-12">
-                  <label class="form-label" for="productDescription">
-                    {{ 'management.products.descriptionLabel' | translate }}
-                  </label>
-                  <textarea id="productDescription" rows="4" class="form-control"
-                    [placeholder]="'management.products.descriptionPlaceholder' | translate"></textarea>
+                  <div class="admin-l10n-head">
+                    <label class="form-label mb-0" for="productDescriptionActive">
+                      {{ 'management.products.descriptionLabel' | translate }}
+                    </label>
+                    <span class="admin-l10n-badge">{{ 'management.common.optional' | translate }}</span>
+                  </div>
+                  <div class="admin-l10n">
+                    <div class="admin-l10n-tabs" role="tablist"
+                      [attr.aria-label]="'management.products.descriptionLabel' | translate">
+
+                      <ng-container *ngFor="let language of supportedLanguages">
+                        <div *ngIf="isSelected(descriptionSelectedLanguage, language.key)" class="admin-l10n-tab"
+                          role="tab" tabindex="0" [class.active]="language.key === descriptionActiveLang"
+                          [attr.aria-selected]="language.key === descriptionActiveLang"
+                          (click)="descriptionActiveLang = language.key">
+                          <span>{{ language.label }}</span>
+                          <button type="button" class="admin-l10n-tab-close"
+                            [attr.aria-label]="'management.common.removeLanguage' | translate"
+                            (click)="$event.stopPropagation(); deselectLanguage(descriptionSelectedLanguage, language.key)">
+                            <i class="fa fa-times"></i>
+                          </button>
+                        </div>
+                      </ng-container>
+
+                      <div class="admin-l10n-tools">
+                        <button type="button" class="admin-l10n-add" data-bs-toggle="modal"
+                          data-bs-target="#productDescriptionAddLanguageModal">
+                          <i class="fa fa-plus me-1"></i>{{ 'management.common.addLanguage' | translate }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="admin-l10n-row">
+                      <textarea id="productDescriptionActive" rows="4" class="form-control" dir="auto"
+                        name="productDescriptionActive" [(ngModel)]="product.description[descriptionActiveLang]"
+                        [placeholder]="'management.products.descriptionPlaceholder' | translate"></textarea>
+                    </div>
+
+                    <!-- Add-language modal for the description field. -->
+                    <div class="modal fade" id="productDescriptionAddLanguageModal" tabindex="-1"
+                      aria-labelledby="productDescriptionAddLanguageModalLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="productDescriptionAddLanguageModalLabel">
+                              {{ 'management.common.addLanguage' | translate }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            <p class="admin-form-hint mb-3">{{ 'management.common.chooseLanguage' | translate }}</p>
+                            <div class="admin-l10n-lang-list">
+                              <button *ngFor="let language of supportedLanguages" type="button"
+                                class="admin-l10n-lang-option"
+                                [disabled]="isSelected(descriptionSelectedLanguage, language.key)"
+                                (click)="selectLanguage(descriptionSelectedLanguage, language.key)"
+                                data-bs-dismiss="modal">
+                                <span>{{ language.label }}</span>
+                                <span *ngIf="isSelected(descriptionSelectedLanguage, language.key)"
+                                  class="admin-l10n-lang-state">
+                                  <i class="fa fa-check"></i>{{ 'management.common.added' | translate }}
+                                </span>
+                                <span *ngIf="!isSelected(descriptionSelectedLanguage, language.key)"
+                                  class="admin-l10n-lang-add">
+                                  <i class="fa fa-plus"></i>{{ 'management.common.add' | translate }}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                              {{ 'management.common.cancel' | translate }}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
               </div>
@@ -92,8 +253,13 @@
             <div class="col-lg-4">
               <span class="form-label d-block">{{ 'management.products.previewTitle' | translate }}</span>
               <div class="admin-preview">
-                <i class="fa fa-image"></i>
-                <span>{{ 'management.products.previewText' | translate }}</span>
+                <ng-container *ngIf="product?.image; else previewPlaceholder">
+                  <img [src]="'assets/img/' + product.image" [alt]="product?.name?.en || ''" class="admin-preview-img">
+                </ng-container>
+                <ng-template #previewPlaceholder>
+                  <i class="fa fa-image"></i>
+                  <span>{{ 'management.products.previewText' | translate }}</span>
+                </ng-template>
               </div>
             </div>
 
@@ -102,7 +268,7 @@
 
         <div class="admin-form-actions">
           <a routerLink="/products" class="btn btn-outline-secondary">{{ 'management.products.cancel' | translate }}</a>
-          <button type="button" class="btn btn-primary admin-primary-btn">
+          <button type="button" class="btn btn-primary admin-primary-btn" >
             <i class="fa fa-save me-2"></i>{{ 'management.products.save' | translate }}
           </button>
         </div>

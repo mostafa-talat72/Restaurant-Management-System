@@ -792,6 +792,229 @@ body {
     font-size: .78rem;
 }
 
+/* Localized (multi-language) text fields: one row per language chosen by the
+   user. Rows are static markup for now; the add/remove behaviour is wired in
+   the component TS later. Language names are shown in their own language. */
+.admin-l10n {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+}
+
+.admin-l10n-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .4rem;
+}
+
+.admin-l10n-badge {
+    padding: .12rem .55rem;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #6c757d;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.admin-l10n-row {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+}
+
+/* Language tabs: one tab per chosen language, the active tab's panel sits
+   below. Add/remove-language actions live at the inline-end of the tab row. */
+.admin-l10n-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.admin-l10n-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .45rem 1.1rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 999px;
+    background: #fbfbfc;
+    color: #6c757d;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.admin-l10n-tab:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.admin-l10n-tab.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+/* Per-language remove button living inside its tab (shape only; the TS wires
+   the click to unselect the language and drop its tab/value). */
+.admin-l10n-tab-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: .65rem;
+    line-height: 1;
+    opacity: .75;
+    transition: background .15s ease, opacity .15s ease;
+}
+
+.admin-l10n-tab-close:hover {
+    background: rgba(0, 0, 0, .08);
+    opacity: 1;
+}
+
+.admin-l10n-tab.active .admin-l10n-tab-close:hover {
+    background: rgba(255, 255, 255, .25);
+}
+
+.admin-l10n-tools {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-inline-start: auto;
+}
+
+.admin-l10n-row .form-control {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-l10n-row textarea.form-control {
+    resize: vertical;
+}
+
+.admin-l10n-remove {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    background: #fff;
+    color: #98a2b3;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.admin-l10n-remove:hover {
+    border-color: #f3c2c2;
+    background: #fdf3f3;
+    color: #d64545;
+}
+
+.admin-l10n-add {
+    align-self: flex-start;
+    padding: .45rem .9rem;
+    border: 1px dashed #d3d9e2;
+    border-radius: 10px;
+    background: #fbfbfc;
+    color: #6c757d;
+    font-size: .82rem;
+    font-weight: 700;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.admin-l10n-add:hover {
+    border-color: var(--primary);
+    background: #fff;
+    color: var(--primary);
+}
+
+/* "Add language" modal: lists the supported languages; already-added ones are
+   disabled (filled by the component TS later), remaining ones are selectable. */
+.admin-l10n-lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+}
+
+.admin-l10n-lang-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 1rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--dark);
+    font-weight: 700;
+    text-align: start;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.admin-l10n-lang-option:not(:disabled):hover {
+    border-color: var(--primary);
+    background: #fffdf8;
+}
+
+.admin-l10n-lang-option:disabled {
+    background: #fbfbfc;
+    color: #98a2b3;
+    cursor: not-allowed;
+}
+
+.admin-l10n-lang-state {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: #6c757d;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.admin-l10n-lang-state i {
+    color: var(--primary);
+}
+
+/* Action shown instead of "Added" for a language that can still be added;
+   styled like the dashed "add language" button. The TS wires the click
+   (add tab + close modal) later. */
+.admin-l10n-lang-add {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .8rem;
+    border: 1px dashed #d3d9e2;
+    border-radius: 10px;
+    background: #fbfbfc;
+    color: #6c757d;
+    font-size: .8rem;
+    font-weight: 700;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.admin-l10n-lang-option:not(:disabled):hover .admin-l10n-lang-add {
+    border-color: var(--primary);
+    background: #fff;
+    color: var(--primary);
+}
+
+@media (max-width: 575.98px) {
+    .admin-l10n-tab {
+        padding: .4rem .85rem;
+    }
+}
+
 .admin-form-section-title {
     margin-bottom: 1rem;
     padding-bottom: .6rem;
@@ -817,8 +1040,9 @@ body {
     align-items: center;
     justify-content: center;
     gap: .75rem;
-    min-height: 220px;
-    padding: 1.25rem;
+    height: 260px;
+    padding: 0;
+    overflow: hidden;
     border: 1px dashed #d9dee7;
     border-radius: 14px;
     background: #fbfbfc;
@@ -829,6 +1053,13 @@ body {
 .admin-preview i {
     color: var(--primary);
     font-size: 2.25rem;
+}
+
+.admin-preview-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 @media (max-width: 991.98px) {

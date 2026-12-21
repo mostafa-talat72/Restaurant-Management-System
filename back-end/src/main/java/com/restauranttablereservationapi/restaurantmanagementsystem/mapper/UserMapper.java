@@ -1,6 +1,7 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.mapper;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.UserDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.UserFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.UserRequestDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.UserUpdateDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.User;
@@ -19,6 +20,10 @@ public interface UserMapper {
     UserDTO convertFromUserToUserDto(User user);
 
     List<UserDTO> convertFromUserListToUserDtoList(List<User> users);
+
+    UserFormDTO convertFromUserToUserFormDto(User user);
+
+    List<UserFormDTO> convertFromUserListToUserFormDtoList(List<User> users);
 
     // "id" comes from the sequence, roles are resolved by UserService through
     // RoleService, and the profile row is managed on its own resource, so none of

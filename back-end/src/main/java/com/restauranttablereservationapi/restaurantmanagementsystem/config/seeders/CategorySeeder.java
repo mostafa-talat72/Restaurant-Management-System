@@ -1,4 +1,4 @@
-package com.restauranttablereservationapi.restaurantmanagementsystem.config;
+package com.restauranttablereservationapi.restaurantmanagementsystem.config.seeders;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Category;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.CategoryRepo;

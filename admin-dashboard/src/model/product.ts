@@ -1,4 +1,5 @@
 import { Category } from "./category";
+import { ProductStatus } from "./product-status";
 
 export class Product {
   id: number;
@@ -12,4 +13,6 @@ export class Product {
   price: number;
 
   category: Category;
+
+  status: ProductStatus;
 }

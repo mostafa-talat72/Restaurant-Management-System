@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Read model for a contact entry. The entity has no relations, so every column is exposed.
+// Read model for a contact entry. The sender's name lives on the user profile
+// (UserDetails), not on this row, so every column left is exposed.
+// The entity has no relations.
 @Getter
 @Setter
 @NoArgsConstructor
@@ -13,8 +15,6 @@ import lombok.Setter;
 public class ContactInfoDTO {
 
     private Long id;
-
-    private String name;
 
     private String email;
 

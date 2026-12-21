@@ -44,7 +44,7 @@ class ProductValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Accept-Language", "en")
                         .content("""
-                                {"name":"Burger","price":-5,"categoryId":1}
+                                {"name":{"en":"Burger","ar":"برجر"},"price":-5,"categoryId":1}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").doesNotExist())
@@ -57,7 +57,7 @@ class ProductValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Accept-Language", "ar")
                         .content("""
-                                {"name":"برجر","price":-5,"categoryId":1}
+                                {"name":{"ar":"برجر"},"price":-5,"categoryId":1}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").doesNotExist())
@@ -86,8 +86,8 @@ class ProductValidationTest {
                         .header("Accept-Language", "en")
                         .content("""
                                 [
-                                  {"name":"Cola","price":15,"categoryId":1},
-                                  {"name":"Burger","price":-5,"categoryId":1}
+                                  {"name":{"en":"Cola"},"price":15,"categoryId":1},
+                                  {"name":{"en":"Burger"},"price":-5,"categoryId":1}
                                 ]
                                 """))
                 .andExpect(status().isBadRequest())
@@ -98,12 +98,12 @@ class ProductValidationTest {
     @Test
     void aValidPayloadReachesTheService() throws Exception {
         given(productService.saveProduct(any(ProductRequestDTO.class)))
-                .willReturn(new ProductDTO(1L, "Burger", null, null, new BigDecimal("12.50"), null));
+                .willReturn(new ProductDTO(1L, "Burger", null, null, new BigDecimal("12.50"), null, null));
 
         mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Burger","price":12.50,"categoryId":1}
+                                {"name":{"en":"Burger","ar":"برجر"},"price":12.50,"categoryId":1}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Burger"));
@@ -139,7 +139,7 @@ class ProductValidationTest {
         mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Burger","price":12.50,"categoryId":1}
+                                {"name":{"en":"Burger"},"price":12.50,"categoryId":1}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").doesNotExist())

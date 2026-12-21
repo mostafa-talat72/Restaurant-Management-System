@@ -3,6 +3,7 @@ package com.restauranttablereservationapi.restaurantmanagementsystem.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,6 +29,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 // One customer order. Table is ORDERS (not ORDER) because ORDER is an Oracle
 // reserved word. processInstanceKey links the row to the Camunda instance that
@@ -38,6 +44,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "ORDERS")
+@EntityListeners(AuditingEntityListener.class)
 @Check(constraints = "TOTAL_QUANTITY >= 1 AND TOTAL_PRICE >= 0")
 public class Order {
 
@@ -84,11 +91,23 @@ public class Order {
     @Column(name = "process_instance_key", unique = true)
     private Long processInstanceKey;
 
+    @CreatedDate
     @Column(nullable = false, updatable = false)
     private Date createdAt;
 
+    @CreatedBy
+    @Column(nullable = false, updatable = false)
+    private String createdBy;
+
+    // No insertable=false: auditing also sets these on creation, and excluding
+    // them from the INSERT would write NULL into a NOT NULL column.
+    @LastModifiedDate
     @Column(nullable = false)
     private Date updatedAt;
+
+    @LastModifiedBy
+    @Column(nullable = false)
+    private String updatedBy;
 
     @PrePersist
     void prePersist() {

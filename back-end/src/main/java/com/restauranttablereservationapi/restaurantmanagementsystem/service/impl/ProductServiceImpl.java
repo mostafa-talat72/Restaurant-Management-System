@@ -1,6 +1,7 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.service.impl;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductUpdateDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.exception.BadRequestException;
@@ -14,13 +15,12 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.repo.Product
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 // Rules: unique name, category resolved through RestaurantHelper (unknown id ->
@@ -70,6 +70,14 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     @Override
+    public ProductFormDTO getProductFormById(Long id) {
+        return productMapper.convertFromProductToProductFormDto(
+                findProductOrThrow(id)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public Product getProductEntityById(Long id) {
         return findProductOrThrow(id);
     }
@@ -80,7 +88,7 @@ public class ProductServiceImpl implements ProductService {
         if (productRepo.existsByName(requestDTO.getName())) {
             throw new BadRequestException(
                     messageResolver.resolve("product.name.duplicate"
-                            , requestDTO.getName())
+                            , localizedLabel(requestDTO.getName()))
             );
         }
         Product product = productMapper.convertFromProductRequestDtoToProduct(requestDTO);
@@ -110,7 +118,7 @@ public class ProductServiceImpl implements ProductService {
                 && productRepo.existsByNameAndIdNot(updateDTO.getName(), updateDTO.getId())) {
             throw new BadRequestException(
                     messageResolver.resolve("product.name.duplicate"
-                            , updateDTO.getName())
+                            , localizedLabel(updateDTO.getName()))
             );
         }
         // A missing categoryId means "keep the current category", so the relation is
@@ -155,10 +163,20 @@ public class ProductServiceImpl implements ProductService {
             return getAllProducts(page, size);
         }
         Pageable pageable = repoHelper.checkPageValidation(page, size);
-        Page<Product> products = productRepo.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrderByIdAsc(key,key,pageable);
+        Page<Product> products = productRepo.search(key, pageable);
         return products.map(
                 productMapper::convertFromProductToProductDto
         );
+    }
+
+
+    // Error messages name one value, not the whole JSON map.
+    private String localizedLabel(Map<String, String> value) {
+        if (value == null) {
+            return "";
+        }
+        return value.getOrDefault("en",
+                value.getOrDefault("ar", value.toString()));
     }
 
 

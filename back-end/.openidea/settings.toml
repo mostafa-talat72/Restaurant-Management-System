@@ -1,0 +1,3 @@
+[languages.java.maven]
+downloadSources = true
+home = "C:/Users/mtala/.m2/wrapper/dists/apache-maven-3.10.0/dae9a06d"

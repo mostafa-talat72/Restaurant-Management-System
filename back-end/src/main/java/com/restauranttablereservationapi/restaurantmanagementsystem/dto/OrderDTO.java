@@ -33,7 +33,11 @@ public class OrderDTO {
 
     private Date createdAt;
 
+    private String createdBy;
+
     private Date updatedAt;
+
+    private String updatedBy;
 
     private List<OrderItemDTO> items;
 }

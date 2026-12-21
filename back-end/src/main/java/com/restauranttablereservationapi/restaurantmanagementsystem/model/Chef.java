@@ -1,12 +1,17 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.model;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.annotation.ValidLanguages;
+import com.restauranttablereservationapi.restaurantmanagementsystem.converter.LanguageConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.Map;
 
 // Standalone table (no relations). The three social links are unique columns,
 // so the service checks them before insert/update to answer 400 instead of
@@ -23,10 +28,12 @@ public class Chef {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "{chef.name.required}")
-    @Size(max = 100, message = "{chef.name.size}")
+    @Convert(converter = LanguageConverter.class)
+    @NotEmpty(message = "{chef.name.required}")
+    @ValidLanguages
     @Column(nullable = false)
-    private String name;
+    private Map<String, @NotBlank(message = "{chef.name.required}")
+            @Size(max = 100, message = "{chef.name.size}") String> name;
 
     @Size(max = 255, message = "{chef.logoPath.size}")
     private String logoPath;
@@ -43,9 +50,11 @@ public class Chef {
     @Column(unique = true)
     private String twitterLink;
 
-    @NotBlank(message = "{chef.specialty.required}")
-    @Size(max = 255, message = "{chef.specialty.size}")
+    @Convert(converter = LanguageConverter.class)
+    @NotEmpty(message = "{chef.specialty.required}")
+    @ValidLanguages
     @Column(nullable = false)
-    private String specialty;
+    private Map<String, @NotBlank(message = "{chef.specialty.required}")
+            @Size(max = 255, message = "{chef.specialty.size}") String> specialty;
 
 }

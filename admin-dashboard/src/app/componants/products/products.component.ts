@@ -1,4 +1,10 @@
-import { Component } from '@angular/core';
+import { Category } from 'src/model/category';
+import { CategoryService } from './../../../service/category.service';
+import { Component, OnInit } from '@angular/core';
+import { Page } from 'src/model/page';
+import { Product } from 'src/model/product';
+import { ProductService } from 'src/service/product.service';
+import { error } from '@angular/compiler/src/util';
 
 /**
  * UI-only products list.
@@ -10,5 +16,110 @@ import { Component } from '@angular/core';
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.css']
 })
-export class ProductsComponent {
+export class ProductsComponent implements OnInit {
+
+  products: Product[] = [];
+  categories: Category[] = [];
+  page: number = 1;
+  pageSize: number = 10;
+  totalPages: number = 1;
+  totalElements: number = 0;
+  selectedCategoryId = null;
+  pendingDeleteProductId: number | null = null;
+  readonly pageSizes: number[] = [2, 5, 10, 20, 50];
+
+  ngOnInit(): void {
+    this.getByAction();
+  }
+
+  constructor(private productService: ProductService,
+    private categoryService : CategoryService) {}
+
+
+  getByAction(){
+    this.getAllProducts();
+    this.getAllCategories();
+  }
+
+  getAllProducts(){
+    this.productService.getAllProducts(this.page, this.pageSize).subscribe(
+      successResponse => {
+        this.setPage(successResponse);
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    );
+  }
+
+  onPageSizeChange(newPageSize: number): void {
+    this.pageSize = newPageSize;
+    this.page = 1;
+    this.onCategoryChange();
+  }
+
+  onPageChange(newPage: number): void {
+    this.page = newPage;
+    this.onCategoryChange();
+  }
+
+  setPage(page: Page<Product>){
+      this.products = page.content;
+      this.totalElements = page.totalElements;
+      this.totalPages = page.totalPages;
+  }
+
+  getAllCategories(){
+    this.categoryService.getAllCategories().subscribe(
+      successResponse => {
+        this.categories = successResponse;
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    );
+  }
+
+
+  onCategoryChange(){
+    if(this.selectedCategoryId == null){
+      this.getAllProducts();
+    }else{
+      this.getProductsByCategoryId(this.selectedCategoryId);
+    }
+  }
+
+  getProductsByCategoryId(categoryId: number){
+    this.productService.getProductsByCategoryId(categoryId, this.page, this.pageSize).subscribe(
+      successResponse => {
+        this.setPage(successResponse);
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    );
+  }
+
+  search(key: string){
+    this.productService.search(key, this.page, this.pageSize).subscribe(
+      successResponse => {
+        this.setPage(successResponse);
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    );
+  }
+
+  deleteProduct(){
+    this.productService.deleteProduct(this.pendingDeleteProductId).subscribe(
+      successResponse => {
+        console.log(JSON.stringify(successResponse));
+        this.onCategoryChange();
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    );
+  }
 }

@@ -1,10 +1,12 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.service;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductUpdateDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Product;
 import org.springframework.data.domain.Page;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -17,6 +19,9 @@ public interface ProductService {
     Page<ProductDTO> getProductsByCategoryId(Long categoryId, Integer page, Integer size);
 
     ProductDTO getProductById(Long id);
+
+    @Transactional(readOnly = true)
+    ProductFormDTO getProductFormById(Long id);
 
     // Entity lookup for the order-item module; the service attaches the real row
     // to OrderItem instead of trusting a client-sent price.
