@@ -27,14 +27,14 @@ public interface ProductService {
     // to OrderItem instead of trusting a client-sent price.
     Product getProductEntityById(Long id);
 
-    ProductDTO saveProduct(ProductRequestDTO requestDTO);
+    ProductFormDTO saveProduct(ProductRequestDTO requestDTO);
 
-    List<ProductDTO> saveProducts(List<ProductRequestDTO> requestDTOs);
+    List<ProductFormDTO> saveProducts(List<ProductRequestDTO> requestDTOs);
 
     // The id travels inside the DTO, same payload shape as the bulk update.
-    ProductDTO updateProduct(ProductUpdateDTO updateDTO);
+    ProductFormDTO updateProduct(ProductUpdateDTO updateDTO);
 
-    List<ProductDTO> updateProducts(List<ProductUpdateDTO> updateDTOs);
+    List<ProductFormDTO> updateProducts(List<ProductUpdateDTO> updateDTOs);
 
     void deleteProduct(Long id);
 

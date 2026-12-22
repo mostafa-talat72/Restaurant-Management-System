@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { Page } from 'src/model/page';
 import { Product } from 'src/model/product';
 import { ProductForm } from 'src/model/product-form';
+import { ProductRequest } from 'src/model/product-request';
+import { ProductUpdate } from 'src/model/product-update';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +37,18 @@ export class ProductService {
 
   search(key: string, page, size): Observable<Page<Product>>{
     return this.http.get<Page<Product>>(`${this.baseUrl}/search`, {params: {key, page, size}}).pipe(
+      response => response
+    );
+  }
+
+  saveProduct(request: ProductRequest):Observable<ProductForm>{
+    return this.http.post<ProductForm>(this.baseUrl, request).pipe(
+      response => response
+    );
+  }
+
+  updateProduct(request: ProductUpdate):Observable<ProductForm>{
+    return this.http.put<ProductForm>(this.baseUrl, request).pipe(
       response => response
     );
   }

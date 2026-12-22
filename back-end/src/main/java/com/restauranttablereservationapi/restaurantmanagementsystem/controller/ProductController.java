@@ -60,26 +60,26 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductDTO> saveProduct(@Valid @RequestBody ProductRequestDTO requestDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(productService.saveProduct(requestDTO));
+    public ResponseEntity<ProductFormDTO> saveProduct(@Valid @RequestBody ProductRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.saveProduct(request));
     }
 
     // @Valid on a List body does not cascade; the annotation sits on the element type.
     @PostMapping("/bulk")
-    public ResponseEntity<List<ProductDTO>> saveProducts(
-            @RequestBody List<@Valid ProductRequestDTO> requestDTOs) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(productService.saveProducts(requestDTOs));
+    public ResponseEntity<List<ProductFormDTO>> saveProducts(
+            @RequestBody List<@Valid ProductRequestDTO> request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.saveProducts(request));
     }
 
     @PutMapping
-    public ResponseEntity<ProductDTO> updateProduct(@Valid @RequestBody ProductUpdateDTO updateDTO) {
-        return ResponseEntity.ok(productService.updateProduct(updateDTO));
+    public ResponseEntity<ProductFormDTO> updateProduct(@Valid @RequestBody ProductUpdateDTO request) {
+        return ResponseEntity.ok(productService.updateProduct(request));
     }
 
     @PutMapping("/bulk")
-    public ResponseEntity<List<ProductDTO>> updateProducts(
-            @RequestBody List<@Valid ProductUpdateDTO> updateDTOs) {
-        return ResponseEntity.ok(productService.updateProducts(updateDTOs));
+    public ResponseEntity<List<ProductFormDTO>> updateProducts(
+            @RequestBody List<@Valid ProductUpdateDTO> request) {
+        return ResponseEntity.ok(productService.updateProducts(request));
     }
 
     @DeleteMapping

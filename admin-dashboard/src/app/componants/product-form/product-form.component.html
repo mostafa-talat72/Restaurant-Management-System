@@ -129,8 +129,8 @@
                   <div class="admin-form-hint mt-1">{{ 'management.common.localizedHint' | translate }}</div>
                 </div>
 
-                <!-- ===== Category + price ===== -->
-                <div class="col-md-6">
+                <!-- ===== Category + status + price ===== -->
+                <div class="col-md-4">
                   <label class="form-label" for="productCategory">
                     {{ 'management.products.categoryLabel' | translate }}
                   </label>
@@ -145,7 +145,18 @@
                   </select>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-md-4">
+                  <label class="form-label" for="productStatus">
+                    {{ 'management.products.statusLabel' | translate }}
+                  </label>
+                  <select id="productStatus" class="form-select" name="productStatus"
+                    [(ngModel)]="selectedStatusId">
+                    <option [ngValue]="null" disabled>{{ 'management.products.statusPlaceholder' | translate }}</option>
+                    <option *ngFor="let status of statuses" [ngValue]="status.id">{{ status.name }}</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
                   <label class="form-label" for="productPrice">
                     {{ 'management.products.priceLabel' | translate }}
                   </label>
@@ -268,7 +279,7 @@
 
         <div class="admin-form-actions">
           <a routerLink="/products" class="btn btn-outline-secondary">{{ 'management.products.cancel' | translate }}</a>
-          <button type="button" class="btn btn-primary admin-primary-btn" >
+          <button type="button" class="btn btn-primary admin-primary-btn" (click)="onSave()">
             <i class="fa fa-save me-2"></i>{{ 'management.products.save' | translate }}
           </button>
         </div>

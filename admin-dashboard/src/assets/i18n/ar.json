@@ -355,6 +355,8 @@
       "categoryHotDrinks": "مشروبات ساخنة",
       "categorySweets": "حلويات",
       "categoryOtherFoods": "أطعمة أخرى",
+      "statusLabel": "الحالة",
+      "statusPlaceholder": "اختر الحالة",
       "priceLabel": "السعر",
       "pricePlaceholder": "0.00",
       "descriptionLabel": "الوصف",

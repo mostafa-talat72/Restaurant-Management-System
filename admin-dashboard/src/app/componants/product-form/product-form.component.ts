@@ -1,3 +1,4 @@
+import { ProductUpdate } from './../../../model/product-update';
 import { SupportedLanguage } from './../../../model/supported-language';
 import { LocalizedLanguagesService } from './../../../service/localized-languages.service';
 import { Category } from './../../../model/category';
@@ -6,6 +7,7 @@ import { ProductService } from 'src/service/product.service';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProductForm } from 'src/model/product-form';
+import { ProductRequest } from 'src/model/product-request';
 
 /**
  * UI-only add/edit product form.
@@ -27,6 +29,8 @@ export class ProductFormComponent implements OnInit{
   nameActiveLang = 'en';
   descriptionActiveLang = 'en';
   selectedCategoryId: number;
+  isNewProduct: boolean = true;
+
 
   ngOnInit(): void {
     this.getSupportedLanguage();
@@ -35,10 +39,15 @@ export class ProductFormComponent implements OnInit{
     const isIdExists : boolean = this.activatedRoute.snapshot.paramMap.has("id");
 
     if(isIdExists){
-      this.getProductFormById(this.activatedRoute.snapshot.paramMap.get("id"));
+      const id = this.activatedRoute.snapshot.paramMap.get("id");
+      if (id !== null) {
+        this.getProductFormById(Number(id));
+        this.isNewProduct = false;
+      }
     } else {
       // New product: both supported languages start selected.
       this.initSelectedLanguages(this.product);
+      this.isNewProduct = true;
     }
   }
 
@@ -47,7 +56,7 @@ export class ProductFormComponent implements OnInit{
       private categoryService : CategoryService, private localizedLanguagesService :LocalizedLanguagesService){
   }
 
-  getProductFormById(id){
+  getProductFormById(id: number){
     this.productService.getProductFormById(id).subscribe(
       successResponse => {
         this.product = successResponse;
@@ -104,4 +113,63 @@ export class ProductFormComponent implements OnInit{
     selectedLanguages.delete(key);
   }
 
+  onSave(){
+    if(this.isNewProduct == true){
+      this.saveProduct();
+    }else{
+      this.updateProduct()
+    }
+  }
+
+  saveProduct(){
+    const request: ProductRequest = {
+      name: this.product.name,
+
+      image: this.product.image,
+
+      description: this.product.description,
+
+      price: this.product.price,
+
+      categoryId: this.selectedCategoryId,
+
+      statusId: this.product.status?.id
+    }
+
+    this.productService.saveProduct(request).subscribe(
+      successResponse => {
+        this.product = successResponse;
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    )
+  }
+
+  updateProduct(){
+    const request: ProductUpdate = {
+      id: this.product.id,
+
+      name: this.product.name,
+
+      image: this.product.image,
+
+      description: this.product.description,
+
+      price: this.product.price,
+
+      categoryId: this.selectedCategoryId,
+
+      statusId: this.product.status?.id
+    }
+
+    this.productService.updateProduct(request).subscribe(
+      successResponse => {
+        this.product = successResponse;
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    )
+  }
 }

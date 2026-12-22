@@ -355,6 +355,8 @@
       "categoryHotDrinks": "Hot Drinks",
       "categorySweets": "Sweets",
       "categoryOtherFoods": "Other Foods",
+      "statusLabel": "Status",
+      "statusPlaceholder": "Select a status",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
       "descriptionLabel": "Description",

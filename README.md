@@ -44,7 +44,14 @@ All applications communicate through the REST API, with **JWT** used for authent
 
 ## Current Status
 
-### Latest Update (2026-12-21)
+### Latest Update (2026-12-23)
+
+- Product form endpoints: `GET /products/update/{id}` returns the bilingual `ProductFormDTO` for edit forms, and product write endpoints (`POST`/`PUT /products`, including bulk) now return `ProductFormDTO` as well. Read endpoints still return the single-language `ProductDTO` resolved from `Accept-Language`.
+- Product status lookup API: `GET /product-status` and `GET /product-status/{id}` return the seeded `ACTIVE`/`INACTIVE` rows with names in the request language (404 with a localized message for unknown ids).
+- Admin product form: the localized name/description fields are now dynamic per-language tabs driven by the supported-languages service and per-field selected-language sets (add via the remaining-languages modal, remove via the in-tab close button), the category dropdown is bound to the loaded categories, the status dropdown shape is in place (its TypeScript load/bind is the remaining wiring), and the image preview fills its box. Product create/update from the form now posts `ProductRequest`/`ProductUpdate` bodies (update extends request with `id`) through `ProductService`.
+- Products list: a search button beside the search box and a delete-confirmation modal on the row delete actions (shape implemented; pending-product wiring in TypeScript per the form work above).
+
+### Update (2026-12-21)
 
 - Multilingual content: localized fields (product/category/chef names and descriptions, contact subject/message, order status, role, and user profile name/address) are stored as JSON text (`{"en":"...","ar":"..."}`) in existing `VARCHAR2` columns via `LanguageConverter`, validated by `@ValidLanguages` (supported keys `ar`/`en`; each field may carry one, both, or later more languages). Response DTOs expose a single `String` in the request language (from `Accept-Language`, with en → ar fallback), while parallel `*FormDTO`s return the full language map for edit forms.
 - Product availability: new `ProductStatus` lookup (`ACTIVE` / `INACTIVE`, bilingual names), linked from `Product` (`status_id`), exposed on product DTOs and accepted as `statusId` on product create/update payloads.
@@ -99,6 +106,8 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Bilingual content storage and validation: localized fields accept/send JSON objects (`{"en":"...","ar":"..."}`), one or both languages; display responses resolve a single language from `Accept-Language`.
 - Automatic seeding on startup for roles, order statuses and their mappings, product statuses, test users (one per role) with profiles, contact messages, categories, products (seeded `ACTIVE`), and chefs.
 - JPA auditing fields on orders (timestamps and creating/modifying usernames, `system` for background jobs).
+- Product status lookup endpoints (`GET /product-status`, `GET /product-status/{id}`) with bilingual names resolved by `Accept-Language`.
+- Product edit-form endpoint (`GET /products/update/{id}`) returning both languages; product create/update responses also return the form DTO.
 
 ### Partially Implemented
 
@@ -106,7 +115,7 @@ All applications communicate through the REST API, with **JWT** used for authent
 |---|---|
 | Admin Pending Orders | Table, status badges, per-status task actions, page size, and pagination use live API data; stats, filter chips, and search are still static. Task buttons disable while submitting and action errors render inline. |
 | Admin Order Details | Header, item lines, and per-status task actions use the API; buttons disable while submitting and errors render inline. Customer, payment, timeline, metadata, and totals are still static. |
-| Admin Products / Categories / Users | List and add/edit pages exist with translated labels and per-language tabbed fields (add/remove-language modal, image preview, delete-confirmation modal, search button), and are protected by `AuthGuard`. The TypeScript wiring (loading form DTOs, tab switching/add/remove behaviour, binds and submits, pending-delete handling) is still being completed; backend `*FormDTO` mapper methods exist but are not yet exposed by endpoints. |
+| Admin Products / Categories / Users | List and add/edit pages exist with translated labels and per-language tabbed fields (add/remove-language modal, in-tab remove, image preview, delete-confirmation modal, search button), and are protected by `AuthGuard`. The product form loads/saves through the backend form endpoints and service methods; finishing the status-dropdown binding and the remaining tab/delete wiring in TypeScript is still in progress, and the other entities' `*FormDTO` mapper methods are not yet exposed by endpoints. |
 | Order Workflow | Process starts, auto-validation works, and the backend task-completion API handles kitchen review, payment, preparation, and delivery; both staff order views expose the matching per-status actions, while success feedback and edge-case hardening are pending. |
 | Order Service | `getOrderById` and task completion are implemented; get-by-process-key, update totals, cancel, and delete remain `TODO` |
 | Contact Page | UI only; the form does not submit to the backend |
@@ -229,7 +238,7 @@ flowchart LR
   - Customer, delivery, payment, timeline, order metadata, notes, and totals are still static placeholders.
   - Task actions are generated from a shared status-to-actions config: Accept/Reject for kitchen review, Mark paid/Reject for payment, Mark ready for preparation, and Mark delivered for delivery. Successful actions replace the order with the API response, buttons disable while a request is in flight, errors render inline, and statuses without a task show a no-actions message.
 - Management pages:
-  - Products: `/products` list with live API data (search box + search button, category filter, pagination via `ngb-pagination`, edit/delete actions with a delete-confirmation modal); `/products/new` and `/products/:id/edit` share an add/edit form with per-language tabbed name/description fields (add/remove-language modal), category dropdown, price, image path, and a filling image preview.
+  - Products: `/products` list with live API data (search box + search button, category filter, pagination via `ngb-pagination`, edit/delete actions with a delete-confirmation modal); `/products/new` and `/products/:id/edit` share an add/edit form with per-language tabbed name/description fields (add-language modal listing remaining languages, in-tab remove), category and status dropdowns, price, image path, and a filling image preview.
   - Categories: `/categories` list with badge icons, product counts, pagination, and edit/delete actions; `/categories/new` and `/categories/:id/edit` share a form with a per-language tabbed name field, badge label, logo icon, and icon preview.
   - Users: `/users` list with staff/customer rows, role badges, contact details, search/role filters, pagination, and edit/delete actions; `/users/new` and `/users/:id/edit` share a form split into account credentials and profile details, with per-language tabbed full-name and address fields.
   - All six pages are guarded, translated in English and Arabic, and use shared styles in `styles.css` and `rtl.css`. The localized tab behaviour (switching, add/remove via the modal, remove-language confirmation) and the remaining form submits are still being wired in TypeScript; the backend mapper methods for the form DTOs are ready but not yet exposed by endpoints.
@@ -646,11 +655,19 @@ http://localhost:6060/login
 | `GET` | `/products/{id}` | Get one product |
 | `GET` | `/products/category/{categoryId}` | Get products by category |
 | `GET` | `/products/search?key=...` | Search products |
+| `GET` | `/products/update/{id}` | Get one product as form DTO (both languages, for edit forms) |
 | `POST` | `/products` | Create a product |
 | `PUT` | `/products` | Update a product |
 | `DELETE` | `/products?id=...` | Delete a product |
 
-> Localized fields (`name`, `description`, ...) are sent and stored as JSON objects in requests — one language or both: `"name": {"en": "Chicken Burger", "ar": "برجر دجاج"}`. Responses return each localized field as a single string in the `Accept-Language` language.
+> Localized fields (`name`, `description`, ...) are sent and stored as JSON objects in requests — one language or both: `"name": {"en": "Chicken Burger", "ar": "برجر دجاج"}`. Read responses return each localized field as a single string in the `Accept-Language` language; product write responses and the form endpoint return the full language map.
+
+### Product Statuses
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/product-status` | List product statuses (`ACTIVE`, `INACTIVE`) |
+| `GET` | `/product-status/{id}` | Get one product status |
 
 ### Categories
 
@@ -717,7 +734,7 @@ http://localhost:6060/login
 5. Add success feedback after task completion and cover the status-to-actions mapping with unit tests.
 6. Add a standalone endpoint for manual order status changes.
 7. Complete the missing `OrderService` methods.
-8. Expose the `*FormDTO` views from endpoints and finish the admin management form wiring (tab switching/add/remove, submits, delete confirmation handling).
+8. Expose the remaining `*FormDTO` views from endpoints (category/chef/contact/user) and finish the admin management form wiring (status dropdown load/bind, tab switching/add/remove completion, pending-delete handling).
 9. Connect the contact page to the API.
 10. Enforce role-based authorization for CRUD operations.
 11. Fix the generated specs, add the missing DI providers, and add meaningful unit and integration tests.

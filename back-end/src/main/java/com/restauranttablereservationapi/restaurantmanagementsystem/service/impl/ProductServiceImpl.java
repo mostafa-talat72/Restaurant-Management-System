@@ -84,7 +84,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public ProductDTO saveProduct(ProductRequestDTO requestDTO) {
+    public ProductFormDTO saveProduct(ProductRequestDTO requestDTO) {
         if (productRepo.existsByName(requestDTO.getName())) {
             throw new BadRequestException(
                     messageResolver.resolve("product.name.duplicate"
@@ -96,21 +96,21 @@ public class ProductServiceImpl implements ProductService {
         // unknown one fails with 404 instead of ORA-02291 surfacing as a 500.
         product.setCategory(restaurantHelper.getCategoryEntityById(requestDTO.getCategoryId()));
 
-        return productMapper.convertFromProductToProductDto(
+        return productMapper.convertFromProductToProductFormDto(
                 productRepo.save(product)
         );
     }
 
     @Transactional
     @Override
-    public List<ProductDTO> saveProducts(List<ProductRequestDTO> requestDTOs) {
+    public List<ProductFormDTO> saveProducts(List<ProductRequestDTO> requestDTOs) {
         // One save per row so every element goes through the same name check.
         return requestDTOs.stream().map(this::saveProduct).toList();
     }
 
     @Transactional
     @Override
-    public ProductDTO updateProduct(ProductUpdateDTO updateDTO) {
+    public ProductFormDTO updateProduct(ProductUpdateDTO updateDTO) {
         Product product = findProductOrThrow(updateDTO.getId());
 
         // Only when the name is actually changing; a null name means "keep it".
@@ -128,14 +128,14 @@ public class ProductServiceImpl implements ProductService {
         }
         productMapper.updateProductFromProductUpdateDto(updateDTO, product);
 
-        return productMapper.convertFromProductToProductDto(
+        return productMapper.convertFromProductToProductFormDto(
                 productRepo.save(product)
         );
     }
 
     @Transactional
     @Override
-    public List<ProductDTO> updateProducts(List<ProductUpdateDTO> updateDTOs) {
+    public List<ProductFormDTO> updateProducts(List<ProductUpdateDTO> updateDTOs) {
         return updateDTOs.stream().map(this::updateProduct).toList();
     }
 
