@@ -43,7 +43,7 @@
       <span>{{ errorMessage }}</span>
     </div>
 
-    <div class="pending-card wow fadeInUp" data-wow-delay="0.1s">
+    <div *ngIf="orders.length > 0" class="pending-card wow fadeInUp" data-wow-delay="0.1s">
       <div class="table-responsive">
         <table class="table pending-table align-middle mb-0">
           <thead>
@@ -123,6 +123,20 @@
           </ngb-pagination>
           <span class="page-status">{{ 'pagination.pageOf' | translate: {current: page, total: totalPages} }}</span>
         </nav>
+      </div>
+    </div>
+
+    <div *ngIf="orders.length == 0" class="admin-state" role="status">
+      <div class="admin-state-icon">
+        <i class="fa fa-clipboard-list"></i>
+        <span class="admin-state-badge"><i class="fa fa-check"></i></span>
+      </div>
+      <h4 class="admin-state-title">{{ 'pendingOrders.emptyState' | translate }}</h4>
+      <p class="admin-state-text">{{ 'pendingOrders.emptyStateText' | translate }}</p>
+      <div class="admin-state-actions">
+        <button type="button" class="btn btn-primary admin-state-btn">
+          <i class="fa fa-redo me-2"></i>{{ 'management.common.retry' | translate }}
+        </button>
       </div>
     </div>
   </div>

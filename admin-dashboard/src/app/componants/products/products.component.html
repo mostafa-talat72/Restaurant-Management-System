@@ -51,7 +51,7 @@
     </div>
 
     <div class="admin-panel">
-      <div class="admin-panel-header">
+      <div *ngIf="errorMessage.length == 0" class="admin-panel-header">
         <h5 class="admin-panel-title">{{ 'management.products.tableTitle' | translate }}</h5>
         <div class="admin-panel-toolbar">
           <div class="admin-search">
@@ -71,7 +71,21 @@
         </div>
       </div>
 
-      <div class="table-responsive">
+      <div *ngIf="errorMessage.length > 0" class="admin-state admin-state--error" role="alert">
+        <div class="admin-state-icon admin-state-icon--error">
+          <i class="fa fa-exclamation-triangle"></i>
+          <span class="admin-state-badge"><i class="fa fa-times"></i></span>
+        </div>
+        <h4 class="admin-state-title">{{ 'management.common.loadErrorTitle' | translate }}</h4>
+        <p class="admin-state-text">{{ 'management.common.loadErrorText' | translate }}</p>
+        <div class="admin-state-actions">
+          <button type="button" class="btn btn-primary admin-state-btn">
+            <i class="fa fa-redo me-2"></i>{{ 'management.common.retry' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage.length == 0 && products.length > 0" class="table-responsive">
         <table class="table admin-table align-middle mb-0">
           <thead>
             <tr>
@@ -149,7 +163,7 @@
         </div>
       </div>
 
-      <div class="admin-panel-footer">
+      <div *ngIf="errorMessage.length == 0 && products.length > 0" class="admin-panel-footer">
         <div class="page-size">
           <label for="pageSize" class="form-label mb-0">{{ 'products.pageSize' | translate }}</label>
           <select id="pageSize" class="form-select form-select-sm w-auto" [ngModel]="pageSize"
@@ -179,6 +193,20 @@
           </ngb-pagination>
           <span class="page-status">{{ 'pagination.pageOf' | translate: {current: page, total: totalPages} }}</span>
         </nav>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage.length == 0 && products.length == 0" class="admin-state" role="status">
+      <div class="admin-state-icon">
+        <i class="fa fa-box-open"></i>
+        <span class="admin-state-badge"><i class="fa fa-check"></i></span>
+      </div>
+      <h4 class="admin-state-title">{{ 'management.products.emptyState' | translate }}</h4>
+      <p class="admin-state-text">{{ 'management.products.emptyStateText' | translate }}</p>
+      <div class="admin-state-actions">
+        <a routerLink="/products/new" class="btn btn-primary admin-state-btn">
+          <i class="fa fa-plus me-2"></i>{{ 'management.products.add' | translate }}
+        </a>
       </div>
     </div>
 

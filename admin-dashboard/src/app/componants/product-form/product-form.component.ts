@@ -1,3 +1,4 @@
+import { ProductStatusService } from './../../../service/product-status.service';
 import { ProductUpdate } from './../../../model/product-update';
 import { SupportedLanguage } from './../../../model/supported-language';
 import { LocalizedLanguagesService } from './../../../service/localized-languages.service';
@@ -8,6 +9,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProductForm } from 'src/model/product-form';
 import { ProductRequest } from 'src/model/product-request';
+import { ProductStatus } from 'src/model/product-status';
 
 /**
  * UI-only add/edit product form.
@@ -23,19 +25,21 @@ export class ProductFormComponent implements OnInit{
 
   product: ProductForm = { name: {}, description: {} } as ProductForm;
   categories: Category[] = [];
+  statuses: ProductStatus[] = [];
   supportedLanguages: SupportedLanguage[] = [];
   nameSelectedLanguage = new Set<string>();
   descriptionSelectedLanguage = new Set<string>();
   nameActiveLang = 'en';
   descriptionActiveLang = 'en';
   selectedCategoryId: number;
+  selectedStatusId: number;
   isNewProduct: boolean = true;
-
+  errorMessage: string = '';
 
   ngOnInit(): void {
     this.getSupportedLanguage();
     this.getAllCategories();
-
+    this.getAllProductStatuses();
     const isIdExists : boolean = this.activatedRoute.snapshot.paramMap.has("id");
 
     if(isIdExists){
@@ -53,7 +57,8 @@ export class ProductFormComponent implements OnInit{
 
   constructor(private productService : ProductService,
       private activatedRoute : ActivatedRoute,
-      private categoryService : CategoryService, private localizedLanguagesService :LocalizedLanguagesService){
+      private categoryService : CategoryService,private productStatusService : ProductStatusService,
+      private localizedLanguagesService :LocalizedLanguagesService){
   }
 
   getProductFormById(id: number){
@@ -63,10 +68,12 @@ export class ProductFormComponent implements OnInit{
         if (!this.product.name) this.product.name = {};
         if (!this.product.description) this.product.description = {};
         this.selectedCategoryId = this.product.category?.id;
+        this.selectedStatusId = this.product.status?.id;
         this.initSelectedLanguages(this.product);
       },
       errorResponse => {
         console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message;
       }
     );
   }
@@ -75,6 +82,17 @@ export class ProductFormComponent implements OnInit{
     this.categoryService.getAllCategories().subscribe(
       successResponse => {
         this.categories = successResponse;
+      },
+      errorResponse => {
+        console.log(JSON.stringify(errorResponse));
+      }
+    );
+  }
+
+  getAllProductStatuses(){
+    this.productStatusService.getAllProductStatuses().subscribe(
+      successResponse => {
+        this.statuses = successResponse;
       },
       errorResponse => {
         console.log(JSON.stringify(errorResponse));
@@ -133,7 +151,7 @@ export class ProductFormComponent implements OnInit{
 
       categoryId: this.selectedCategoryId,
 
-      statusId: this.product.status?.id
+      statusId: this.selectedStatusId
     }
 
     this.productService.saveProduct(request).subscribe(
@@ -160,7 +178,7 @@ export class ProductFormComponent implements OnInit{
 
       categoryId: this.selectedCategoryId,
 
-      statusId: this.product.status?.id
+      statusId: this.selectedStatusId
     }
 
     this.productService.updateProduct(request).subscribe(

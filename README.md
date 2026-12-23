@@ -51,6 +51,12 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Admin product form: the localized name/description fields are now dynamic per-language tabs driven by the supported-languages service and per-field selected-language sets (add via the remaining-languages modal, remove via the in-tab close button), the category dropdown is bound to the loaded categories, the status dropdown shape is in place (its TypeScript load/bind is the remaining wiring), and the image preview fills its box. Product create/update from the form now posts `ProductRequest`/`ProductUpdate` bodies (update extends request with `id`) through `ProductService`.
 - Products list: a search button beside the search box and a delete-confirmation modal on the row delete actions (shape implemented; pending-product wiring in TypeScript per the form work above).
 
+### Latest Update (2026-12-24)
+
+- Admin error/empty states: professional state cards (customer-app style — icon disc with badge, title, text, pill action) were added across the pending-orders, products, categories, and users lists and the product/category/user forms. The empty card sits **outside** the table panel as a standalone card below it. Shapes are always rendered for now; the components own when each appears (pending-orders and products lists are bound to their live data, categories/users shapes are ready for their API wiring).
+- Product form wiring: the status dropdown is loaded from `GET /product-status` via the new frontend `ProductStatusService` and bound to `selectedStatusId`; the form now initializes its product model safely (no undefined-product rendering errors), builds the create/update payloads from the form (flat `categoryId`/`statusId`), and dispatches save vs update from the route (`isNewProduct`).
+- Products list API errors are surfaced through an `errorMessage` state instead of console-only logging.
+
 ### Update (2026-12-21)
 
 - Multilingual content: localized fields (product/category/chef names and descriptions, contact subject/message, order status, role, and user profile name/address) are stored as JSON text (`{"en":"...","ar":"..."}`) in existing `VARCHAR2` columns via `LanguageConverter`, validated by `@ValidLanguages` (supported keys `ar`/`en`; each field may carry one, both, or later more languages). Response DTOs expose a single `String` in the request language (from `Accept-Language`, with en → ar fallback), while parallel `*FormDTO`s return the full language map for edit forms.
@@ -106,6 +112,7 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Bilingual content storage and validation: localized fields accept/send JSON objects (`{"en":"...","ar":"..."}`), one or both languages; display responses resolve a single language from `Accept-Language`.
 - Automatic seeding on startup for roles, order statuses and their mappings, product statuses, test users (one per role) with profiles, contact messages, categories, products (seeded `ACTIVE`), and chefs.
 - JPA auditing fields on orders (timestamps and creating/modifying usernames, `system` for background jobs).
+- Admin error/empty state cards (customer-app style, empty card outside the table panel) on the pending-orders, products, categories, and users lists and the management forms.
 - Product status lookup endpoints (`GET /product-status`, `GET /product-status/{id}`) with bilingual names resolved by `Accept-Language`.
 - Product edit-form endpoint (`GET /products/update/{id}`) returning both languages; product create/update responses also return the form DTO.
 
@@ -115,7 +122,7 @@ All applications communicate through the REST API, with **JWT** used for authent
 |---|---|
 | Admin Pending Orders | Table, status badges, per-status task actions, page size, and pagination use live API data; stats, filter chips, and search are still static. Task buttons disable while submitting and action errors render inline. |
 | Admin Order Details | Header, item lines, and per-status task actions use the API; buttons disable while submitting and errors render inline. Customer, payment, timeline, metadata, and totals are still static. |
-| Admin Products / Categories / Users | List and add/edit pages exist with translated labels and per-language tabbed fields (add/remove-language modal, in-tab remove, image preview, delete-confirmation modal, search button), and are protected by `AuthGuard`. The product form loads/saves through the backend form endpoints and service methods; finishing the status-dropdown binding and the remaining tab/delete wiring in TypeScript is still in progress, and the other entities' `*FormDTO` mapper methods are not yet exposed by endpoints. |
+| Admin Products / Categories / Users | List and add/edit pages exist with translated labels and per-language tabbed fields (add/remove-language modal, in-tab remove, image preview, delete-confirmation modal, search button, error/empty state cards), and are protected by `AuthGuard`. The product form loads/saves through the backend form endpoints and service methods; the categories/users lists are still static demos, and their state-card toggling plus the remaining tab/delete wiring in TypeScript is still in progress; the other entities' `*FormDTO` mapper methods are not yet exposed by endpoints. |
 | Order Workflow | Process starts, auto-validation works, and the backend task-completion API handles kitchen review, payment, preparation, and delivery; both staff order views expose the matching per-status actions, while success feedback and edge-case hardening are pending. |
 | Order Service | `getOrderById` and task completion are implemented; get-by-process-key, update totals, cancel, and delete remain `TODO` |
 | Contact Page | UI only; the form does not submit to the backend |
@@ -709,7 +716,7 @@ http://localhost:6060/login
 
 - The admin pending-orders stats, filter chips, and search are still static; the table, per-status task actions, page-size selector, and pagination use live data.
 - The order-details page only binds the order header, item lines, and task actions. Customer, delivery, payment, timeline, metadata, notes, and totals are still placeholders.
-- Admin API errors now render inline on the pending-orders and order-details pages; loading and empty states are still missing.
+- Admin error/empty state cards are in place across the pending-orders, products, categories, and users lists and the management forms (empty card outside the table panel); their visibility toggling for the still-static categories/users lists is pending, and loading states are still missing.
 - Task actions are status-aware and disable while a request is in flight, so repeated clicks cannot send duplicate requests. There is still no success feedback/toast after an action completes.
 - Some `OrderService` operations are still `TODO`:
   - `getOrderByProcessInstanceKey`
@@ -734,7 +741,7 @@ http://localhost:6060/login
 5. Add success feedback after task completion and cover the status-to-actions mapping with unit tests.
 6. Add a standalone endpoint for manual order status changes.
 7. Complete the missing `OrderService` methods.
-8. Expose the remaining `*FormDTO` views from endpoints (category/chef/contact/user) and finish the admin management form wiring (status dropdown load/bind, tab switching/add/remove completion, pending-delete handling).
+8. Expose the remaining `*FormDTO` views from endpoints (category/chef/contact/user) and finish the admin management form wiring (categories/users list data and state-card visibility toggles, remaining tab/delete behaviour).
 9. Connect the contact page to the API.
 10. Enforce role-based authorization for CRUD operations.
 11. Fix the generated specs, add the missing DI providers, and add meaningful unit and integration tests.

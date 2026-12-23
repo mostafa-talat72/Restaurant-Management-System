@@ -27,7 +27,7 @@ export class ProductsComponent implements OnInit {
   selectedCategoryId = null;
   pendingDeleteProductId: number | null = null;
   readonly pageSizes: number[] = [2, 5, 10, 20, 50];
-
+  errorMessage: string = '';
   ngOnInit(): void {
     this.getByAction();
   }
@@ -47,7 +47,7 @@ export class ProductsComponent implements OnInit {
         this.setPage(successResponse);
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message;
       }
     );
   }
@@ -75,7 +75,7 @@ export class ProductsComponent implements OnInit {
         this.categories = successResponse;
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message;
       }
     );
   }
@@ -95,7 +95,7 @@ export class ProductsComponent implements OnInit {
         this.setPage(successResponse);
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message;
       }
     );
   }
@@ -106,7 +106,7 @@ export class ProductsComponent implements OnInit {
         this.setPage(successResponse);
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message;
       }
     );
   }
@@ -118,7 +118,7 @@ export class ProductsComponent implements OnInit {
         this.onCategoryChange();
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message;
       }
     );
   }

@@ -37,6 +37,20 @@
     </div>
 
     <div class="admin-form-card">
+      <div class="admin-state admin-state--error" role="alert">
+        <div class="admin-state-icon admin-state-icon--error">
+          <i class="fa fa-exclamation-triangle"></i>
+          <span class="admin-state-badge"><i class="fa fa-times"></i></span>
+        </div>
+        <h4 class="admin-state-title">{{ 'management.common.loadErrorTitle' | translate }}</h4>
+        <p class="admin-state-text">{{ 'management.common.loadErrorText' | translate }}</p>
+        <div class="admin-state-actions">
+          <button type="button" class="btn btn-primary admin-state-btn">
+            <i class="fa fa-redo me-2"></i>{{ 'management.common.retry' | translate }}
+          </button>
+        </div>
+      </div>
+
       <form novalidate>
         <div class="admin-form-body">
 
