@@ -1,5 +1,6 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.service;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.PageDto;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
@@ -14,9 +15,9 @@ import java.util.List;
 // category is a plain query, not an existence check on the category.
 public interface ProductService {
 
-    Page<ProductDTO> getAllProducts(Integer page, Integer size);
+    PageDto<ProductDTO> getAllProducts(Integer page, Integer size);
 
-    Page<ProductDTO> getProductsByCategoryId(Long categoryId, Integer page, Integer size);
+    PageDto<ProductDTO> getProductsByCategoryId(Long categoryId, Integer page, Integer size);
 
     ProductDTO getProductById(Long id);
 
@@ -40,5 +41,5 @@ public interface ProductService {
 
     void deleteProducts(List<Long> ids);
 
-    Page<ProductDTO> search(String key, Integer page, Integer size);
+    PageDto<ProductDTO> search(String key, Integer page, Integer size);
 }

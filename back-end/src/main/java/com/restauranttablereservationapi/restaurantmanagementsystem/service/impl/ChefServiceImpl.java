@@ -11,6 +11,8 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.model.Chef;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ChefRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ChefService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,7 @@ public class ChefServiceImpl implements ChefService {
     private final ChefMapper chefMapper;
     private final MessageResolver messageResolver;
 
+    @Cacheable(value = "chefs", key = "'all-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public List<ChefDTO> getAllChefs() {
@@ -36,12 +39,14 @@ public class ChefServiceImpl implements ChefService {
         return chefMapper.convertFromChefListToChefDtoList(chefs);
     }
 
+    @Cacheable(value = "chefs", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public ChefDTO getChefById(Long id) {
         return chefMapper.convertFromChefToChefDto(findChefOrThrow(id));
     }
 
+    @CacheEvict(value = "chefs", allEntries = true)
     @Transactional
     @Override
     public ChefDTO saveChef(ChefRequestDTO requestDTO) {
@@ -75,6 +80,7 @@ public class ChefServiceImpl implements ChefService {
         );
     }
 
+    @CacheEvict(value = "chefs", allEntries = true)
     @Transactional
     @Override
     public ChefDTO updateChef(ChefUpdateDTO updateDTO) {
@@ -110,6 +116,7 @@ public class ChefServiceImpl implements ChefService {
         );
     }
 
+    @CacheEvict(value = "chefs", allEntries = true)
     @Transactional
     @Override
     public void deleteChef(Long id) {

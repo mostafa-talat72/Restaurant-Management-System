@@ -5,6 +5,7 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.converter.La
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -47,8 +48,10 @@ public class Product {
 
     private BigDecimal price;
 
-    // Availability of the dish (ACTIVE / INACTIVE lookup row). Nullable at the
-    // DB level so existing rows survive the column being added.
+    // Availability of the dish (ACTIVE / INACTIVE lookup row). Required on the
+    // model/DTO level; the DB column stays nullable so rows seeded before
+    // statuses existed keep loading.
+    @NotNull(message = "{product.status.required}")
     @ManyToOne
     @JoinColumn(name = "status_id")
     private ProductStatus status;

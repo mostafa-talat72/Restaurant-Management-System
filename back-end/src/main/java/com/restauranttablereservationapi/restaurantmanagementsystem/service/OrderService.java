@@ -1,10 +1,10 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.service;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.PageDto;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.OrderRequestDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.TaskDecision;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Order;
-import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;
 
@@ -17,9 +17,9 @@ public interface OrderService {
     // orderRequestProcessId and stores the returned processInstanceKey.
     OrderDTO createOrder(OrderRequestDTO requestDTO);
 
-    Page<OrderDTO> getPendingOrders(String orderStatusCode,Integer page, Integer size);
+    PageDto<OrderDTO> getPendingOrders(String orderStatusCode,Integer page, Integer size);
 
-    Page<OrderDTO> getMyOrders(Integer page, Integer size);
+    PageDto<OrderDTO> getMyOrders(Integer page, Integer size);
 
     OrderDTO completeTask(Long orderId, TaskDecision taskDecision);
 
@@ -40,5 +40,5 @@ public interface OrderService {
 
     // Called by OrderValidationWorker and by the user-task endpoints so the row
     // stays in sync with the BPMN state after each step.
-    void updateOrderStatus(Long orderId, String statusCode);
+    OrderDTO updateOrderStatus(Long orderId, String statusCode);
 }

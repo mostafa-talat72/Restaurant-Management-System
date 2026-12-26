@@ -1,7 +1,7 @@
 import { AuthService } from 'src/service/auth.service';
 import {Component} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
-import {AppLang, applyLanguage} from '../../../translate/language';
+import {AppLang, LanguageService} from '../../../service/language.service';
 import { Router } from '@angular/router';
 
 // UI-only header: language switching is real, everything else is static markup.
@@ -13,16 +13,17 @@ import { Router } from '@angular/router';
 export class HeaderComponent {
 
   constructor( private authService: AuthService, public translate: TranslateService ,
+              private languageService: LanguageService,
               private router: Router
   ) {
   }
 
   get currentLang(): AppLang {
-    return this.translate.currentLang === 'ar' ? 'ar' : 'en';
+    return this.languageService.current;
   }
 
   setLang(lang: AppLang): void {
-    applyLanguage(this.translate, lang);
+    this.languageService.use(lang);
   }
 
   isUserLoggedIn(): boolean {

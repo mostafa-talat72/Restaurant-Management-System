@@ -2,8 +2,10 @@ package com.restauranttablereservationapi.restaurantmanagementsystem.helper;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.exception.NotFoundException;
 import com.restauranttablereservationapi.restaurantmanagementsystem.model.Category;
+import com.restauranttablereservationapi.restaurantmanagementsystem.model.ProductStatus;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.CategoryRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ProductRepo;
+import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ProductStatusRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class RestaurantHelper {
     private final CategoryRepo categoryRepo;
     private final ProductRepo productRepo;
+    private final ProductStatusRepo productStatusRepo;
     private final MessageResolver messageResolver;
 
     public boolean hasProductsByCategoryId(Long categoryId) {
@@ -28,6 +31,16 @@ public class RestaurantHelper {
                 () -> new NotFoundException(
                         messageResolver.resolve(  "product.category.not.found"
                                 ,id)
+                )
+        );
+    }
+
+    // Same rule for the product status: an unknown id becomes a readable 404
+    // instead of ORA-02291 surfacing as a 500.
+    public ProductStatus getProductStatusEntityById(Long id) {
+        return productStatusRepo.findById(id).orElseThrow(
+                () -> new NotFoundException(
+                        messageResolver.resolve("productStatus.not.found", id)
                 )
         );
     }

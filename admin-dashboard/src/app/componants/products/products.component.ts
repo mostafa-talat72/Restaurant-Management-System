@@ -5,6 +5,7 @@ import { Page } from 'src/model/page';
 import { Product } from 'src/model/product';
 import { ProductService } from 'src/service/product.service';
 import { error } from '@angular/compiler/src/util';
+import { TranslateService } from '@ngx-translate/core';
 
 /**
  * UI-only products list.
@@ -33,7 +34,15 @@ export class ProductsComponent implements OnInit {
   }
 
   constructor(private productService: ProductService,
-    private categoryService : CategoryService) {}
+    private categoryService : CategoryService,
+    private translate : TranslateService) {
+      this.translate.onLangChange.subscribe(
+        () =>{
+          this.getAllCategories();
+          this.getAllProducts();
+        }
+      )
+    }
 
 
   getByAction(){
@@ -103,6 +112,7 @@ export class ProductsComponent implements OnInit {
   search(key: string){
     this.productService.search(key, this.page, this.pageSize).subscribe(
       successResponse => {
+        this.selectedCategoryId = null;
         this.setPage(successResponse);
       },
       errorResponse => {

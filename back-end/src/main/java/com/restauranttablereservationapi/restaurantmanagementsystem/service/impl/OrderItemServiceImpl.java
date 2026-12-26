@@ -11,6 +11,7 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.service.Orde
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.OrderService;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class OrderItemServiceImpl implements OrderItemService {
     private final OrderItemMapper orderItemMapper;
     private final MessageResolver messageResolver;
 
+    @Cacheable(value = "orderItems", key = "'byOrder-' + #orderId + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public List<OrderItemDTO> getOrderItemsByOrderId(Long orderId) {
@@ -35,6 +37,7 @@ public class OrderItemServiceImpl implements OrderItemService {
        );
     }
 
+    @Cacheable(value = "orderItems", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public OrderItemDTO getOrderItemById(Long id) {

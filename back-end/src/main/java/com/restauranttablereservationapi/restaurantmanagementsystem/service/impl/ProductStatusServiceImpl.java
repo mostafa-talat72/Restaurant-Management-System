@@ -8,6 +8,7 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.model.Produc
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ProductStatusRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ProductStatusService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ public class ProductStatusServiceImpl implements ProductStatusService {
     private final ProductStatusMapper productStatusMapper;
     private final MessageResolver messageResolver;
 
+    @Cacheable(value = "productStatuses", key = "'all-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public List<ProductStatusDTO> getAllProductStatuses() {
@@ -30,6 +32,7 @@ public class ProductStatusServiceImpl implements ProductStatusService {
         );
     }
 
+    @Cacheable(value = "productStatuses", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public ProductStatusDTO getProductStatusById(Long id) {

@@ -1,3 +1,4 @@
+import { error } from '@angular/compiler/src/util';
 import { ProductStatusService } from './../../../service/product-status.service';
 import { ProductUpdate } from './../../../model/product-update';
 import { SupportedLanguage } from './../../../model/supported-language';
@@ -6,10 +7,11 @@ import { Category } from './../../../model/category';
 import { CategoryService } from './../../../service/category.service';
 import { ProductService } from 'src/service/product.service';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProductForm } from 'src/model/product-form';
 import { ProductRequest } from 'src/model/product-request';
 import { ProductStatus } from 'src/model/product-status';
+import { TranslateService } from '@ngx-translate/core';
 
 /**
  * UI-only add/edit product form.
@@ -34,7 +36,9 @@ export class ProductFormComponent implements OnInit{
   selectedCategoryId: number;
   selectedStatusId: number;
   isNewProduct: boolean = true;
+  loading: boolean = false;
   errorMessage: string = '';
+  fieldErrors: { [key: string]: string } = {};
 
   ngOnInit(): void {
     this.getSupportedLanguage();
@@ -57,8 +61,15 @@ export class ProductFormComponent implements OnInit{
 
   constructor(private productService : ProductService,
       private activatedRoute : ActivatedRoute,
+      private router : Router,
       private categoryService : CategoryService,private productStatusService : ProductStatusService,
-      private localizedLanguagesService :LocalizedLanguagesService){
+      private localizedLanguagesService :LocalizedLanguagesService,
+      private translate: TranslateService){
+        this.translate.onLangChange.subscribe( () => {
+            this.getAllCategories();
+            this.getAllProductStatuses();
+          }
+        );
   }
 
   getProductFormById(id: number){
@@ -72,8 +83,7 @@ export class ProductFormComponent implements OnInit{
         this.initSelectedLanguages(this.product);
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
-        this.errorMessage = errorResponse?.error?.message;
+        this.errorMessage = errorResponse?.error?.message ?? '';
       }
     );
   }
@@ -95,7 +105,7 @@ export class ProductFormComponent implements OnInit{
         this.statuses = successResponse;
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message ?? '';
       }
     );
   }
@@ -140,6 +150,7 @@ export class ProductFormComponent implements OnInit{
   }
 
   saveProduct(){
+    this.loading = true;
     const request: ProductRequest = {
       name: this.product.name,
 
@@ -157,14 +168,18 @@ export class ProductFormComponent implements OnInit{
     this.productService.saveProduct(request).subscribe(
       successResponse => {
         this.product = successResponse;
+        this.router.navigate(['/products', this.product.id, 'edit']);
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message ?? '';
+        this.fieldErrors = errorResponse?.error?.errors;
+        this.loading = false;
       }
     )
   }
 
   updateProduct(){
+    this.loading = true;
     const request: ProductUpdate = {
       id: this.product.id,
 
@@ -184,9 +199,12 @@ export class ProductFormComponent implements OnInit{
     this.productService.updateProduct(request).subscribe(
       successResponse => {
         this.product = successResponse;
+        this.router.navigate(['/products'])
       },
       errorResponse => {
-        console.log(JSON.stringify(errorResponse));
+        this.errorMessage = errorResponse?.error?.message ?? '';
+        this.fieldErrors = errorResponse?.error?.errors;
+        this.loading = false;
       }
     )
   }

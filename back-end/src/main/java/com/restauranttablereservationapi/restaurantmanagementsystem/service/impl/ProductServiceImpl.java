@@ -1,5 +1,6 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.service.impl;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.PageDto;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
@@ -14,6 +15,10 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.model.Produc
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.ProductRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,31 +40,36 @@ public class ProductServiceImpl implements ProductService {
     private final RepoHelper repoHelper;
     private final RestaurantHelper restaurantHelper;
 
+    @Cacheable(value = "products", key = "#page + '-' + #size + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
-    public Page<ProductDTO> getAllProducts(Integer page, Integer size) {
+    public PageDto<ProductDTO> getAllProducts(Integer page, Integer size) {
         Pageable pageable = repoHelper.checkPageValidation(page,size);
         Page<Product> products = productRepo.findAll(pageable);
 
-        return products.map(
+        // Convert to the plain PageDto before returning so the cached value
+        // deserializes cleanly (PageImpl has no creator for Jackson).
+        return PageDto.from(products.map(
                 productMapper::convertFromProductToProductDto
-        );
+        ));
     }
 
+    @Cacheable(value = "products", key = "#categoryId + '-' + #page + '-' + #size + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
-    public Page<ProductDTO> getProductsByCategoryId(Long categoryId, Integer page, Integer size) {
+    public PageDto<ProductDTO> getProductsByCategoryId(Long categoryId, Integer page, Integer size) {
         // An unknown category returns an empty list, not a 404: this is a filter,
         // and CategoryService owns the "does this category exist" rule.
         Pageable pageable = repoHelper.checkPageValidation(page,size);
 
         Page<Product> products = productRepo.findByCategoryIdOrderByIdAsc(categoryId, pageable);
 
-        return products.map(
+        return PageDto.from(products.map(
                 productMapper::convertFromProductToProductDto
-        );
+        ));
     }
 
+    @Cacheable(value = "products", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public ProductDTO getProductById(Long id) {
@@ -68,6 +78,7 @@ public class ProductServiceImpl implements ProductService {
         );
     }
 
+    @Cacheable(value = "products", key = "'form-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public ProductFormDTO getProductFormById(Long id) {
@@ -76,12 +87,15 @@ public class ProductServiceImpl implements ProductService {
         );
     }
 
+    @Cacheable(value = "products", key = "'entity-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public Product getProductEntityById(Long id) {
         return findProductOrThrow(id);
     }
 
+    @CacheEvict(value = "products", allEntries = true)
+    @Cacheable(value = "products", key = "'form-' + #result.id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional
     @Override
     public ProductFormDTO saveProduct(ProductRequestDTO requestDTO) {
@@ -92,15 +106,17 @@ public class ProductServiceImpl implements ProductService {
             );
         }
         Product product = productMapper.convertFromProductRequestDtoToProduct(requestDTO);
-        // The request carries a flat categoryId; the relation is resolved here so an
+        // The request carries flat ids; both relations are resolved here so an
         // unknown one fails with 404 instead of ORA-02291 surfacing as a 500.
         product.setCategory(restaurantHelper.getCategoryEntityById(requestDTO.getCategoryId()));
+        product.setStatus(restaurantHelper.getProductStatusEntityById(requestDTO.getStatusId()));
 
         return productMapper.convertFromProductToProductFormDto(
                 productRepo.save(product)
         );
     }
 
+    @CacheEvict(value = "products", allEntries = true)
     @Transactional
     @Override
     public List<ProductFormDTO> saveProducts(List<ProductRequestDTO> requestDTOs) {
@@ -108,6 +124,8 @@ public class ProductServiceImpl implements ProductService {
         return requestDTOs.stream().map(this::saveProduct).toList();
     }
 
+    @CacheEvict(value = "products", allEntries = true)
+    @CachePut(value = "products", key = "'form-' + #result.id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()")
     @Transactional
     @Override
     public ProductFormDTO updateProduct(ProductUpdateDTO updateDTO) {
@@ -121,10 +139,13 @@ public class ProductServiceImpl implements ProductService {
                             , localizedLabel(updateDTO.getName()))
             );
         }
-        // A missing categoryId means "keep the current category", so the relation is
-        // only re-resolved when the payload actually carries one.
+        // A missing categoryId/statusId means "keep the current value", so the
+        // relations are only re-resolved when the payload actually carries them.
         if (Objects.nonNull(updateDTO.getCategoryId())) {
             product.setCategory(restaurantHelper.getCategoryEntityById(updateDTO.getCategoryId()));
+        }
+        if (Objects.nonNull(updateDTO.getStatusId())) {
+            product.setStatus(restaurantHelper.getProductStatusEntityById(updateDTO.getStatusId()));
         }
         productMapper.updateProductFromProductUpdateDto(updateDTO, product);
 
@@ -133,12 +154,14 @@ public class ProductServiceImpl implements ProductService {
         );
     }
 
+    @CacheEvict(value = "products", allEntries = true)
     @Transactional
     @Override
     public List<ProductFormDTO> updateProducts(List<ProductUpdateDTO> updateDTOs) {
         return updateDTOs.stream().map(this::updateProduct).toList();
     }
 
+    @CacheEvict(value = "products", allEntries = true)
     @Transactional
     @Override
     public void deleteProduct(Long id) {
@@ -147,6 +170,7 @@ public class ProductServiceImpl implements ProductService {
         productRepo.delete(product);
     }
 
+    @CacheEvict(value = "products", allEntries = true)
     @Transactional
     @Override
     public void deleteProducts(List<Long> ids) {
@@ -154,9 +178,10 @@ public class ProductServiceImpl implements ProductService {
         ids.stream().distinct().sorted().forEach(this::deleteProduct);
     }
 
+    @Cacheable(value = "products", key = "'search-' + #key + '-page-' + #page + '-size-' + #size + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()")
     @Transactional(readOnly = true)
     @Override
-    public Page<ProductDTO> search(String key, Integer page, Integer size) {
+    public PageDto<ProductDTO> search(String key, Integer page, Integer size) {
         key = Objects.nonNull(key)? key.trim(): "";
 
         if(key.isBlank()){
@@ -164,9 +189,9 @@ public class ProductServiceImpl implements ProductService {
         }
         Pageable pageable = repoHelper.checkPageValidation(page, size);
         Page<Product> products = productRepo.search(key, pageable);
-        return products.map(
+        return PageDto.from(products.map(
                 productMapper::convertFromProductToProductDto
-        );
+        ));
     }
 
 

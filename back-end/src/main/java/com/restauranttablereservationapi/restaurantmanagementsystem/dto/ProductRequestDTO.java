@@ -42,6 +42,6 @@ public class ProductRequestDTO {
     @NotNull(message = "{product.category.required}")
     private Long categoryId;
 
-    // Optional on purpose: when absent the service assigns the default status.
+    @NotNull(message = "{product.status.required}")
     private Long statusId;
 }

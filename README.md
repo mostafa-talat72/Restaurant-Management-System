@@ -51,7 +51,15 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Admin product form: the localized name/description fields are now dynamic per-language tabs driven by the supported-languages service and per-field selected-language sets (add via the remaining-languages modal, remove via the in-tab close button), the category dropdown is bound to the loaded categories, the status dropdown shape is in place (its TypeScript load/bind is the remaining wiring), and the image preview fills its box. Product create/update from the form now posts `ProductRequest`/`ProductUpdate` bodies (update extends request with `id`) through `ProductService`.
 - Products list: a search button beside the search box and a delete-confirmation modal on the row delete actions (shape implemented; pending-product wiring in TypeScript per the form work above).
 
-### Latest Update (2026-12-24)
+### Latest Update (2026-12-26)
+
+- Redis caching across services: read DTOs are cached in Redis with the request language in every key (so a language switch never serves the other language's names), and writes evict the whole cache of their entity. Cached caches: `products` (paged lists, by category, search, single/form/entity reads), `orders` (pending/my orders, single order, by process key, status updates), `categories`, `chefs`, `contactInfos`, `orderItems`, `orderStatuses`, `productStatuses`, `roles`, `users` (list/by id/by username), and `userDetails`.
+- `Page` → `PageDto` everywhere: every paged endpoint (products, products-by-category, search, my-orders, pending-orders) now returns a plain cache-friendly `PageDto` with the same JSON fields (`content`, `totalElements`, `totalPages`, `number`, `size`, `first`, `last`). Spring's `PageImpl` cannot be deserialized from Redis JSON, which is what broke caching at first.
+- Product status is now **required**: `@NotNull` on `Product.status` and on `ProductRequestDTO.statusId` (message `product.status.required`, en/ar), with the same check mirrored in the admin product form. The backend resolves `statusId` at save/update time (unknown id → localized 404); the DB column stays nullable.
+- Admins language handling now mirrors the customer app exactly: a root `LanguageService` owns `addLangs`/`setDefaultLang`, an `APP_INITIALIZER` load, and an `onLangChange` listener that syncs `<html lang/dir>`, the body `lang-ar` class, and the page title. Switching language updates the whole dashboard live (no reload); the old free-function helpers were removed.
+- Product form save button shows the same loading spinner/`Saving...` state as the login button, and the product form/list guard against null data (safe navigation, null-coalesced error messages, defaulted model).
+
+### Update (2026-12-24)
 
 - Admin error/empty states: professional state cards (customer-app style — icon disc with badge, title, text, pill action) were added across the pending-orders, products, categories, and users lists and the product/category/user forms. The empty card sits **outside** the table panel as a standalone card below it. Shapes are always rendered for now; the components own when each appears (pending-orders and products lists are bound to their live data, categories/users shapes are ready for their API wiring).
 - Product form wiring: the status dropdown is loaded from `GET /product-status` via the new frontend `ProductStatusService` and bound to `selectedStatusId`; the form now initializes its product model safely (no undefined-product rendering errors), builds the create/update payloads from the form (flat `categoryId`/`statusId`), and dispatches save vs update from the route (`isNewProduct`).
@@ -113,7 +121,9 @@ All applications communicate through the REST API, with **JWT** used for authent
 - Automatic seeding on startup for roles, order statuses and their mappings, product statuses, test users (one per role) with profiles, contact messages, categories, products (seeded `ACTIVE`), and chefs.
 - JPA auditing fields on orders (timestamps and creating/modifying usernames, `system` for background jobs).
 - Admin error/empty state cards (customer-app style, empty card outside the table panel) on the pending-orders, products, categories, and users lists and the management forms.
-- Product status lookup endpoints (`GET /product-status`, `GET /product-status/{id}`) with bilingual names resolved by `Accept-Language`.
+- Admin language switching now mirrors the customer app (`LanguageService` with root injection, `onLangChange` document sync), so switching updates the whole dashboard live without a reload; the save button shows the login-style loading spinner while submitting.
+- Product status lookup endpoints (`GET /product-status`, `GET /product-status/{id}`) with bilingual names resolved by `Accept-Language`; a status is required on product create/update (`@NotNull` on the model and on `ProductRequestDTO.statusId`).
+- Redis caching on the read paths above (language-scoped keys, full eviction on writes), with paged endpoints returning the cache-friendly `PageDto` instead of Spring's `PageImpl`.
 - Product edit-form endpoint (`GET /products/update/{id}`) returning both languages; product create/update responses also return the form DTO.
 
 ### Partially Implemented
@@ -432,6 +442,8 @@ Product availability is also a seeded lookup table (no enum), referenced by code
 | `ACTIVE` | Product is available (all seeded products start with this status) |
 | `INACTIVE` | Product is not available |
 
+A status is required when creating a product (`@NotNull` on `ProductRequestDTO.statusId` and on the `Product` model); the database column itself stays nullable.
+
 ---
 
 ### Multilingual Content
@@ -470,7 +482,7 @@ Restaurant Management System/
 │       ├── java/.../
 │       │   ├── annotation/      # @ValidLanguages
 │       │   ├── auditing/        # Current-auditor provider for JPA auditing
-│       │   ├── config/          # Security, CORS, Camunda deployment, JPA auditing
+│       │   ├── config/          # Security, CORS, Camunda deployment, JPA auditing, Redis cache
 │       │   │   └── seeders/     # Startup seeders (idempotent, run on empty tables)
 │       │   ├── controller/      # REST controllers
 │       │   ├── converter/       # LanguageConverter (localized JSON columns)
@@ -761,7 +773,8 @@ http://localhost:6060/login
 - The JWT is stored in `sessionStorage` and attached by the `AuthInterceptor` in both Angular apps.
 - Admin API calls send the JWT and `Accept-Language` through the admin `AuthInterceptor`.
 - Backend error messages support English and Arabic through `Accept-Language`.
-- Localized columns store JSON text (`{"en":"...","ar":"..."}`) in `VARCHAR2` via `LanguageConverter`. On Oracle 19c (no native JSON type) `@JdbcTypeCode(SqlTypes.JSON)` would map to `BLOB`, which cannot be unique, ordered, or compared with `=` — all needed by menu search/sort/duplicate checks. Response DTOs resolve one language per field from `Accept-Language` (fallback en → ar); `*FormDTO`s return the full map for edit forms.
+- Localized columns store JSON text (`{"en":"...","ar":"..."}`) in `VARCHAR2` via `LanguageConverter`.
+- Redis caching (`spring.cache.type=redis`, JSON serializer, 10-minute default TTL): every cached key includes the request language so a switch never serves stale-language names; writes (`save`/`update`/`delete`, including bulk) evict their whole cache. Paged endpoints return `PageDto` instead of `PageImpl` because `PageImpl` has no Jackson creator and cannot be read back from a JSON cache. On Oracle 19c (no native JSON type) `@JdbcTypeCode(SqlTypes.JSON)` would map to `BLOB`, which cannot be unique, ordered, or compared with `=` — all needed by menu search/sort/duplicate checks. Response DTOs resolve one language per field from `Accept-Language` (fallback en → ar); `*FormDTO`s return the full map for edit forms.
 - Workflow task completion is backend-orchestrated: it looks up the open user task by `processInstanceKey` + `elementId`, completes it with the variables the BPMN gateways read, then updates `ORDERS.order_status_id`. Completing a task from Camunda Tasklist does not update the application database.
 - The task endpoint accepts an optional `{ "decision": true | false }` body. The value is required for kitchen review and payment; preparation and delivery ignore it.
 - CORS is currently limited to the local development origins.

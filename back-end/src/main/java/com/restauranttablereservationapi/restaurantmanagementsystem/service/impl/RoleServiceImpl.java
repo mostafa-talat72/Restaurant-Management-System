@@ -9,6 +9,7 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.model.Role;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.RoleRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.RoleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class RoleServiceImpl implements RoleService {
     private final RoleMapper roleMapper;
     private final MessageResolver messageResolver;
 
+    @Cacheable(value = "roles", key = "'all-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Override
     public List<RoleDTO> getAllRoles() {
         List<Role> roles = roleRepo.findAll() ;
@@ -30,6 +32,7 @@ public class RoleServiceImpl implements RoleService {
         return roleMapper.convertFromRoleListToRoleDtoList(roles);
     }
 
+    @Cacheable(value = "roles", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Override
     public RoleDTO getRoleById(Long id) {
         return roleMapper.convertFromRoleToRoleDto(findRoleOrThrow(id));

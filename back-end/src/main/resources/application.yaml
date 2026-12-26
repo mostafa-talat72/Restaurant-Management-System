@@ -8,6 +8,14 @@ spring:
     username: EWALLET
     password: 123456
 
+  cache:
+    type: redis
+  data:
+    redis:
+      host: localhost
+      port: 49153
+      username: default
+      password: root
   jpa:
     hibernate:
       ddl-auto: update

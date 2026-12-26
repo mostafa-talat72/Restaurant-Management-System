@@ -16,7 +16,7 @@ import {CategoryFormComponent} from './componants/category-form/category-form.co
 import {UsersComponent} from './componants/users/users.component';
 import {UserFormComponent} from './componants/user-form/user-form.component';
 import {TranslateJsonLoader} from '../translate/translate-json-loader';
-import {APP_LANGS, applyLanguage, storedLang} from '../translate/language';
+import {LanguageService} from '../service/language.service';
 import { AuthGuard } from 'src/gaurd/auth.guard';
 import { LoginGuard } from 'src/gaurd/login.guard';
 import { AuthInterceptor } from 'src/interceptor/auth.interceptor';
@@ -27,12 +27,8 @@ export function translateLoaderFactory(http: HttpClient): TranslateLoader {
   return new TranslateJsonLoader(http);
 }
 
-export function languageInitFactory(translate: TranslateService): () => Promise<unknown> {
-  return () => {
-    translate.addLangs(APP_LANGS);
-    translate.setDefaultLang('en');
-    return applyLanguage(translate, storedLang()).catch(() => undefined);
-  };
+export function languageInitFactory(languageService: LanguageService): () => Promise<unknown> {
+  return () => languageService.init().toPromise().then(() => undefined, () => undefined);
 }
 
 export const routes: Routes = [
@@ -87,7 +83,7 @@ export const routes: Routes = [
     {
       provide: APP_INITIALIZER,
       useFactory: languageInitFactory,
-      deps: [TranslateService],
+      deps: [LanguageService],
       multi: true
     },
     {

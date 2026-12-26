@@ -13,6 +13,8 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.repo.UserDet
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.UserDetailsService;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,6 +34,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final MessageResolver messageResolver;
 
 
+    @Cacheable(value = "userDetails", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Override
     public UserDetailsDTO getUserDetailsById(Long id) {
         return userDetailsMapper.convertFromUserDetailsToUserDetailsDto(
@@ -39,6 +42,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         );
     }
 
+    @CacheEvict(value = "userDetails", allEntries = true)
     @Override
     public UserDetailsDTO saveUserDetails(UserDetailsRequestDTO requestDTO) {
         if(Objects.nonNull(requestDTO.getPhoneNumber())
@@ -59,6 +63,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
        );
     }
 
+    @CacheEvict(value = "userDetails", allEntries = true)
     @Override
     public UserDetailsDTO updateUserDetails(UserDetailsUpdateDTO updateDTO) {
         UserDetails userDetails = findUserDetailsOrThrow(updateDTO.getId());
@@ -78,6 +83,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         );
     }
 
+    @CacheEvict(value = "userDetails", allEntries = true)
     @Override
     public void deleteUserDetails(Long id) {
        UserDetails userDetails = findUserDetailsOrThrow(id);

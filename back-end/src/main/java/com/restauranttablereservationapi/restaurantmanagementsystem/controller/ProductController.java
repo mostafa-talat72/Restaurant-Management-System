@@ -1,5 +1,6 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem.controller;
 
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.PageDto;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
@@ -7,7 +8,6 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductU
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +35,7 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public ResponseEntity<Page<ProductDTO>> getAllProducts(
+    public ResponseEntity<PageDto<ProductDTO>> getAllProducts(
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size) {
         return ResponseEntity.ok(productService.getAllProducts( page, size));
@@ -43,7 +43,7 @@ public class ProductController {
 
     // Declared before /{id} so "category" is never read as a product id.
     @GetMapping("/category/{categoryId}")
-    public ResponseEntity<Page<ProductDTO>> getProductsByCategoryId(@PathVariable Long categoryId,
+    public ResponseEntity<PageDto<ProductDTO>> getProductsByCategoryId(@PathVariable Long categoryId,
                                                                     @RequestParam(defaultValue = "1") Integer page,
                                                                     @RequestParam(defaultValue = "10") Integer size) {
         return ResponseEntity.ok(productService.getProductsByCategoryId(categoryId, page, size));
@@ -95,7 +95,7 @@ public class ProductController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<ProductDTO>> search(@RequestParam String key,
+    public ResponseEntity<PageDto<ProductDTO>> search(@RequestParam String key,
                                                    @RequestParam(defaultValue = "1") Integer page,
                                                    @RequestParam(defaultValue = "10") Integer size) {
         return ResponseEntity.ok(productService.search(key, page, size));

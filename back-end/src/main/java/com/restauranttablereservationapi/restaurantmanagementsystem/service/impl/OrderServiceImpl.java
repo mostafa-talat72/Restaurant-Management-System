@@ -10,6 +10,9 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.model.*;
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.OrderRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -42,6 +45,8 @@ public class OrderServiceImpl implements OrderService {
     private final WorkFlowService workFlowService;
     private final RepoHelper repoHelper;
 
+    @CacheEvict(value = "orders", allEntries = true)
+    @Cacheable(value = "orders", key = "#result.id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional
     @Override
     public OrderDTO createOrder(OrderRequestDTO requestDTO) {
@@ -89,9 +94,10 @@ public class OrderServiceImpl implements OrderService {
         );
     }
 
+    @Cacheable(value = "orders", key = "'orderStatusCode-' + #orderStatusCode + '-page-' + #page + '-size-' + #size + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
-    public Page<OrderDTO> getPendingOrders(String orderStatusCode,Integer page, Integer size) {
+    public PageDto<OrderDTO> getPendingOrders(String orderStatusCode,Integer page, Integer size) {
         Pageable pageable = repoHelper.checkPageValidation(page, size);
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         UserDTO userDTO = userService.getUserByUsername(username);
@@ -104,23 +110,26 @@ public class OrderServiceImpl implements OrderService {
 
         Page<Order> orders = orderRepo.findOrdersByCodes(orderStatusCodes, pageable);
 
-        return orders.map(
+        return PageDto.from(orders.map(
                 orderMapper::convertFromOrderToOrderDto
-        );
+        ));
     }
 
+    @Cacheable(value = "orders", key = "'my-' + '-page-' + #page + '-size-' + #size + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()" )
     @Transactional(readOnly = true)
     @Override
-    public Page<OrderDTO> getMyOrders(Integer page, Integer size) {
+    public PageDto<OrderDTO> getMyOrders(Integer page, Integer size) {
         Pageable pageable = repoHelper.checkPageValidation(page, size);
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         UserDTO userDTO = userService.getUserByUsername(username);
         Page<Order> orders = orderRepo.findByUserIdOrderByIdDesc(userDTO.getId(),pageable);
-        return orders.map(
+        return PageDto.from(orders.map(
                 orderMapper::convertFromOrderToOrderDto
-        );
+        ));
     }
 
+    @CacheEvict(value = "orders", allEntries = true)
+    @CachePut(value = "orders", key = "#orderId + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()")
     @Transactional
     @Override
     public OrderDTO completeTask(Long orderId, TaskDecision taskDecision) {
@@ -229,6 +238,7 @@ public class OrderServiceImpl implements OrderService {
         return taskDecision.getDecision();
     }
 
+    @Cacheable(value = "orders", key = "#id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public OrderDTO getOrderById(Long id) {
@@ -252,6 +262,7 @@ public class OrderServiceImpl implements OrderService {
         return orderDTO;
     }
 
+    @Cacheable(value = "orders", key = "'processInstanceKey-' + #processInstanceKey + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public OrderDTO getOrderByProcessInstanceKey(Long processInstanceKey) {
@@ -292,15 +303,17 @@ public class OrderServiceImpl implements OrderService {
         throw new UnsupportedOperationException("TODO: implement deleteOrder");
     }
 
+    @CacheEvict(value = "orders", allEntries = true)
+    @CachePut(value = "orders", key = "#orderId + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()")
     @Transactional
     @Override
-    public void updateOrderStatus(Long orderId, String statusCode) {
+    public OrderDTO updateOrderStatus(Long orderId, String statusCode) {
         OrderStatus orderStatus = orderStatusService.getOrderStatusEntityByCode(statusCode);
         Order order = findOrderOrThrow(orderId);
 
         order.setOrderStatus(orderStatus);
 
-        orderRepo.save(order);
+        return orderMapper.convertFromOrderToOrderDto(orderRepo.save(order));
     }
 
     private Order findOrderOrThrow(Long id){

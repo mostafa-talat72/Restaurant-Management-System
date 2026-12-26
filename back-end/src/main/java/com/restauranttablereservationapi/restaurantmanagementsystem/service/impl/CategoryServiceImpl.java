@@ -12,6 +12,8 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.model.Catego
 import com.restauranttablereservationapi.restaurantmanagementsystem.repo.CategoryRepo;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.CategoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     private final MessageResolver messageResolver;
 
+    @Cacheable(value = "categories", key = "'all-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public List<CategoryDTO> getAllCategories() {
@@ -42,6 +45,7 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryMapper.convertFromCategoryListToCategoryDtoList(categories);
     }
 
+    @Cacheable(value = "categories", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public CategoryDTO getCategoryById(Long id) {
@@ -51,6 +55,7 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     @Override
     public CategoryDTO saveCategory(CategoryRequestDTO requestDTO) {
@@ -68,6 +73,7 @@ public class CategoryServiceImpl implements CategoryService {
         );
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     @Override
     public List<CategoryDTO> saveCategories(List<CategoryRequestDTO> requestDTOs) {
@@ -75,6 +81,7 @@ public class CategoryServiceImpl implements CategoryService {
        return requestDTOs.stream().map(this::saveCategory).toList();
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     @Override
     public CategoryDTO updateCategory(CategoryUpdateDTO updateDTO) {
@@ -96,6 +103,7 @@ public class CategoryServiceImpl implements CategoryService {
         );
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     @Override
     public List<CategoryDTO> updateCategories(List<CategoryUpdateDTO> updateDTOs) {
@@ -103,6 +111,7 @@ public class CategoryServiceImpl implements CategoryService {
         return updateDTOs.stream().map(this::updateCategory).toList();
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     @Override
     public void deleteCategory(Long id) {
@@ -119,6 +128,7 @@ public class CategoryServiceImpl implements CategoryService {
         categoryRepo.delete(category);
     }
 
+    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     @Override
     public void deleteCategories(List<Long> ids) {

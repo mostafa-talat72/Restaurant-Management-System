@@ -11,6 +11,7 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.repo.OrderSt
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.OrderStatusService;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ public class OrderStatusServiceImpl implements OrderStatusService {
     private final UserService userService;
     private final MessageResolver messageResolver;
 
+    @Cacheable(value = "orderStatuses", key = "'all-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public List<OrderStatusDTO> getAllOrderStatuses() {
@@ -35,6 +37,7 @@ public class OrderStatusServiceImpl implements OrderStatusService {
        );
     }
 
+    @Cacheable(value = "orderStatuses", key = "'codesOfUser-' + T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true, unless = "#result == null")
     @Transactional(readOnly = true)
     @Override
     public List<String> getOrderStatusCodeOfUser() {
@@ -52,6 +55,9 @@ public class OrderStatusServiceImpl implements OrderStatusService {
 
     }
 
+    // Not cached: returns DTO lists whose nested types do not round-trip
+    // through the JSON cache serializer reliably; callers needing speed
+    // should cache getOrderStatusCodeOfUser() (plain strings) instead.
     @Transactional(readOnly = true)
     @Override
     public List<OrderStatusDTO> getOrderStatusOfUser() {

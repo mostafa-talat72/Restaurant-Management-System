@@ -5,7 +5,6 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.service.Auth
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,14 +25,14 @@ public class OrderController {
     }
 
     @GetMapping("/my-orders")
-    public ResponseEntity<Page<OrderDTO>> getMyOrders(@RequestParam(defaultValue = "1") Integer page,
+    public ResponseEntity<PageDto<OrderDTO>> getMyOrders(@RequestParam(defaultValue = "1") Integer page,
                                                        @RequestParam(defaultValue = "10") Integer size){
         return ResponseEntity.ok(orderService.getMyOrders(page, size));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CASHIER', 'KITCHEN', 'DELIVERY')")
     @GetMapping("/pending-orders")
-    public ResponseEntity<Page<OrderDTO>> getPendingOrders(@RequestParam String orderStatusCode, @RequestParam(defaultValue = "1") Integer page,
+    public ResponseEntity<PageDto<OrderDTO>> getPendingOrders(@RequestParam String orderStatusCode, @RequestParam(defaultValue = "1") Integer page,
                                                       @RequestParam(defaultValue = "10") Integer size){
         return ResponseEntity.ok(orderService.getPendingOrders(orderStatusCode, page, size));
     }

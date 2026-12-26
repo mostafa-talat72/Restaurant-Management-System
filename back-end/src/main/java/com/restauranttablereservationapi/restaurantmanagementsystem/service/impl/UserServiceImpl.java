@@ -15,6 +15,9 @@ import com.restauranttablereservationapi.restaurantmanagementsystem.repo.UserRep
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.RoleService;
 import com.restauranttablereservationapi.restaurantmanagementsystem.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +38,7 @@ public class UserServiceImpl implements UserService {
     private final MessageResolver messageResolver;
     private final PasswordEncoder passwordEncoder;
 
+    @Cacheable(value = "users", key = "'all-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Override
     public List<UserDTO> getAllUsers() {
         List<User> users = userRepo.findAll();
@@ -42,6 +46,7 @@ public class UserServiceImpl implements UserService {
         return userMapper.convertFromUserListToUserDtoList(users);
     }
 
+    @Cacheable(value = "users", key = "'dto-' + #id + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Override
     public UserDTO getUserById(Long id) {
        return userMapper.convertFromUserToUserDto(findUserOrThrow(id));
@@ -57,6 +62,7 @@ public class UserServiceImpl implements UserService {
     // is also called from AuthFilter (before OpenEntityManagerInView), where a
     // plain mapper call would otherwise throw LazyInitializationException and make
     // every authenticated request a 401.
+    @Cacheable(value = "users", key = "'username-' + #username + '-' + T(org.springframework.context.i18n.LocaleContextHolder).getLocale().getLanguage()", sync = true)
     @Transactional(readOnly = true)
     @Override
     public UserDTO getUserByUsername(String username) {
@@ -72,6 +78,7 @@ public class UserServiceImpl implements UserService {
         );
     }
 
+    @CacheEvict(value = "users", allEntries = true)
     @Override
     public UserDTO saveUser(UserRequestDTO requestDTO) {
         if(userRepo.existsByUsername(requestDTO.getUsername())){
@@ -93,6 +100,10 @@ public class UserServiceImpl implements UserService {
         );
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "users", allEntries = true),
+            @CacheEvict(value = "users", key = "'username-*'")
+    })
     @Override
     public UserDTO updateUser(UserUpdateDTO updateDTO) {
         User user = findUserOrThrow(updateDTO.getId());
@@ -115,6 +126,7 @@ public class UserServiceImpl implements UserService {
         );
     }
 
+    @CacheEvict(value = "users", allEntries = true)
     @Override
     public void deleteUser(Long id) {
         User user = findUserOrThrow(id);

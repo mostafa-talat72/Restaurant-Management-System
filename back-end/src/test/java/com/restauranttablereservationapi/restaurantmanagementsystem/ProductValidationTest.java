@@ -1,7 +1,7 @@
 package com.restauranttablereservationapi.restaurantmanagementsystem;
 
 import com.restauranttablereservationapi.restaurantmanagementsystem.controller.ProductController;
-import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductDTO;
+import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductFormDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.dto.ProductRequestDTO;
 import com.restauranttablereservationapi.restaurantmanagementsystem.exception.BadRequestException;
 import com.restauranttablereservationapi.restaurantmanagementsystem.exception.NotFoundException;
@@ -16,6 +16,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -86,8 +87,8 @@ class ProductValidationTest {
                         .header("Accept-Language", "en")
                         .content("""
                                 [
-                                  {"name":{"en":"Cola"},"price":15,"categoryId":1},
-                                  {"name":{"en":"Burger"},"price":-5,"categoryId":1}
+                                  {"name":{"en":"Cola"},"price":15,"categoryId":1,"statusId":1},
+                                  {"name":{"en":"Burger"},"price":-5,"categoryId":1,"statusId":1}
                                 ]
                                 """))
                 .andExpect(status().isBadRequest())
@@ -98,15 +99,16 @@ class ProductValidationTest {
     @Test
     void aValidPayloadReachesTheService() throws Exception {
         given(productService.saveProduct(any(ProductRequestDTO.class)))
-                .willReturn(new ProductDTO(1L, "Burger", null, null, new BigDecimal("12.50"), null, null));
+                .willReturn(new ProductFormDTO(1L, Map.of("en", "Burger", "ar", "برجر"), null, null, new BigDecimal("12.50"), null, null));
 
         mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":{"en":"Burger","ar":"برجر"},"price":12.50,"categoryId":1}
+                                {"name":{"en":"Burger","ar":"برجر"},"price":12.50,"categoryId":1,"statusId":1}
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Burger"));
+                .andExpect(jsonPath("$.name.en").value("Burger"))
+                .andExpect(jsonPath("$.name.ar").value("برجر"));
     }
 
     // The handler-side texts: the advice only knows the error.* key, resolve() translates it
@@ -139,7 +141,7 @@ class ProductValidationTest {
         mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":{"en":"Burger"},"price":12.50,"categoryId":1}
+                                {"name":{"en":"Burger"},"price":12.50,"categoryId":1,"statusId":1}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").doesNotExist())

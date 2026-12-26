@@ -40,7 +40,7 @@
     </div>
 
     <div class="admin-form-card">
-      <div class="admin-state admin-state--error" role="alert">
+      <div *ngIf="errorMessage?.length" class="admin-state admin-state--error" role="alert">
         <div class="admin-state-icon admin-state-icon--error">
           <i class="fa fa-exclamation-triangle"></i>
           <span class="admin-state-badge"><i class="fa fa-times"></i></span>
@@ -54,7 +54,7 @@
         </div>
       </div>
 
-      <form novalidate>
+      <form *ngIf="errorMessage.length == 0" novalidate>
         <div class="admin-form-body">
           <div class="row g-4">
 
@@ -85,7 +85,6 @@
                           </button>
                         </div>
                       </ng-container>
-
                       <div class="admin-l10n-tools">
                         <button type="button" class="admin-l10n-add" data-bs-toggle="modal"
                           data-bs-target="#productNameAddLanguageModal">
@@ -95,7 +94,8 @@
                     </div>
 
                     <div class="admin-l10n-row">
-                      <input id="productNameActive" type="text" class="form-control" dir="auto" name="productNameActive"
+                      <input id="productNameActive" type="text" class="form-control"
+                        [class.is-invalid]="fieldErrors['name']" dir="auto" name="productNameActive"
                         [(ngModel)]="product.name[nameActiveLang]"
                         [placeholder]="'management.products.namePlaceholder' | translate">
                     </div>
@@ -140,6 +140,9 @@
                       </div>
                     </div>
                   </div>
+                  <div *ngIf="fieldErrors['name']" class="text-danger small mt-1">
+                    {{ fieldErrors['name'] }}
+                  </div>
                   <div class="admin-form-hint mt-1">{{ 'management.common.localizedHint' | translate }}</div>
                 </div>
 
@@ -148,8 +151,8 @@
                   <label class="form-label" for="productCategory">
                     {{ 'management.products.categoryLabel' | translate }}
                   </label>
-                  <select id="productCategory" class="form-select" name="productCategory"
-                    [(ngModel)]="selectedCategoryId">
+                  <select [class.is-invalid]="fieldErrors['categoryId']" id="productCategory" class="form-select"
+                    name="productCategory" [(ngModel)]="selectedCategoryId">
                     <option [ngValue]="null" disabled>{{ 'management.products.categoryPlaceholder' | translate }}
                     </option>
                     <option *ngFor="let category of categories" [ngValue]="category.id"
@@ -157,17 +160,23 @@
                       {{ category.name }}
                     </option>
                   </select>
+                  <div *ngIf="fieldErrors['categoryId']" class="text-danger small mt-1">
+                    {{fieldErrors['categoryId']}}
+                  </div>
                 </div>
 
                 <div class="col-md-4">
                   <label class="form-label" for="productStatus">
                     {{ 'management.products.statusLabel' | translate }}
                   </label>
-                  <select id="productStatus" class="form-select" name="productStatus"
-                    [(ngModel)]="selectedStatusId">
+                  <select [class.is-invalid]="fieldErrors['statusId']" id="productStatus" class="form-select"
+                    name="productStatus" [(ngModel)]="selectedStatusId">
                     <option [ngValue]="null" disabled>{{ 'management.products.statusPlaceholder' | translate }}</option>
                     <option *ngFor="let status of statuses" [ngValue]="status.id">{{ status.name }}</option>
                   </select>
+                  <div *ngIf="fieldErrors['statusId']" class="text-danger small mt-1">
+                    {{fieldErrors['statusId']}}
+                  </div>
                 </div>
 
                 <div class="col-md-4">
@@ -176,8 +185,12 @@
                   </label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
-                    <input id="productPrice" type="number" min="0" step="0.01" class="form-control" name="productPrice"
-                      [(ngModel)]="product.price" [placeholder]="'management.products.pricePlaceholder' | translate">
+                    <input [class.is-invalid]="fieldErrors['price']" id="productPrice" type="number" min="0" step="0.01"
+                      class="form-control" name="productPrice" [(ngModel)]="product.price"
+                      [placeholder]="'management.products.pricePlaceholder' | translate">
+                  </div>
+                  <div *ngIf="fieldErrors['price']" class="text-danger small mt-1">
+                    {{fieldErrors['price']}}
                   </div>
                 </div>
 
@@ -185,9 +198,13 @@
                   <label class="form-label" for="productImage">
                     {{ 'management.products.imageLabel' | translate }}
                   </label>
-                  <input id="productImage" type="text" class="form-control" name="productImage"
-                    [(ngModel)]="product.image" [placeholder]="'management.products.imagePlaceholder' | translate">
+                  <input [class.is-invalid]="fieldErrors['image']" id="productImage" type="text" class="form-control"
+                    name="productImage" [(ngModel)]="product.image"
+                    [placeholder]="'management.products.imagePlaceholder' | translate">
                   <div class="admin-form-hint mt-1">{{ 'management.products.imageHint' | translate }}</div>
+                  <div *ngIf="fieldErrors['image']" class="text-danger small mt-1">
+                    {{fieldErrors['image']}}
+                  </div>
                 </div>
 
                 <!-- ===== Product description (localized) ===== -->
@@ -293,8 +310,14 @@
 
         <div class="admin-form-actions">
           <a routerLink="/products" class="btn btn-outline-secondary">{{ 'management.products.cancel' | translate }}</a>
-          <button type="button" class="btn btn-primary admin-primary-btn" (click)="onSave()">
-            <i class="fa fa-save me-2"></i>{{ 'management.products.save' | translate }}
+          <button type="button" class="btn btn-primary admin-primary-btn" (click)="onSave()" [disabled]="loading">
+            <span *ngIf="!loading">
+              <i class="fa fa-save me-2"></i>{{ 'management.products.save' | translate }}
+            </span>
+            <span *ngIf="loading">
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              {{ 'management.products.saving' | translate }}
+            </span>
           </button>
         </div>
       </form>
